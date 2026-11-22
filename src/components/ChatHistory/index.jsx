@@ -1,7 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from "@mui/icons-material/Close";
 import ScheduleOutlinedIcon from '@mui/icons-material/ScheduleOutlined';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MainContext } from '../../contexts/mainContext';
 import useChat from '../../hooks/useChat';
 import { useGlowingBorder } from '../../hooks/useGlowingBorder';
@@ -33,10 +33,13 @@ function ChatHistory({ crispWizInputContainerRef, crispWizInputRef, sourceIds, s
     const [isChatHistoryPopupOpen, setIsChatHistoryPopupOpen] = useState(false);
     const [selectionMode, setSelectionMode] = useState('assets');
     const [isIndexesDropdownOpen, setIsIndexesDropdownOpen] = useState(false);
+    const [indexesDropdownPlacement, setIndexesDropdownPlacement] = useState('bottom');
+    const [indexesMenuMaxHeight, setIndexesMenuMaxHeight] = useState(240);
     const keyboardArrowUpRef = useRef(null);
     const ChatHistoryPopupRef = useRef(null);
     const chatTitleUpdaterModalRef = useRef(null);
     const indexesDropdownRef = useRef(null);
+    const indexesMenuRef = useRef(null);
     const indexOptions = (categoryOptions || []).filter(({ id, value }) => id !== 'N/A' && value !== 'all');
 
     useEffect(() => {
@@ -49,6 +52,32 @@ function ChatHistory({ crispWizInputContainerRef, crispWizInputRef, sourceIds, s
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
+
+    useLayoutEffect(() => {
+        if (!isIndexesDropdownOpen || !indexesDropdownRef.current || !indexesMenuRef.current) return;
+
+        const positionMenu = () => {
+            const triggerRect = indexesDropdownRef.current.getBoundingClientRect();
+            const menuHeight = indexesMenuRef.current.scrollHeight;
+            const gap = 6;
+            const spaceAbove = Math.max(0, triggerRect.top - gap);
+            const spaceBelow = Math.max(0, window.innerHeight - triggerRect.bottom - gap);
+            const shouldOpenAbove = spaceBelow < menuHeight && spaceAbove > spaceBelow;
+            const availableSpace = shouldOpenAbove ? spaceAbove : spaceBelow;
+
+            setIndexesDropdownPlacement(shouldOpenAbove ? 'top' : 'bottom');
+            setIndexesMenuMaxHeight(Math.min(240, availableSpace));
+        };
+
+        positionMenu();
+        window.addEventListener('resize', positionMenu);
+        window.addEventListener('scroll', positionMenu, true);
+
+        return () => {
+            window.removeEventListener('resize', positionMenu);
+            window.removeEventListener('scroll', positionMenu, true);
+        };
+    }, [isIndexesDropdownOpen, indexOptions.length]);
 
     async function toggleIndex(indexId) {
         const nextSelectedIndexIds = selectedIndexIds.includes(indexId)
@@ -151,7 +180,11 @@ function ChatHistory({ crispWizInputContainerRef, crispWizInputRef, sourceIds, s
                             <ChevronDown size={14} className={`text-ink-muted shrink-0 transition-transform ${isIndexesDropdownOpen ? 'rotate-180' : ''}`} />
                         </button>
                         {isIndexesDropdownOpen && (
-                            <div className="absolute z-30 left-0 top-[calc(100%+6px)] min-w-full w-max max-w-64 max-h-60 overflow-y-auto bg-white border border-border rounded-xl shadow-md p-1.5">
+                            <div
+                                ref={indexesMenuRef}
+                                style={{ maxHeight: indexesMenuMaxHeight }}
+                                className={`absolute z-30 left-0 min-w-full w-max max-w-64 overflow-x-hidden overflow-y-auto overscroll-contain bg-white border border-border rounded-xl shadow-md p-1.5 ${indexesDropdownPlacement === 'top' ? 'bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]'}`}
+                            >
                                 {indexOptions.length ? indexOptions.map(index => {
                                     const checked = selectedIndexIds.includes(String(index.id));
                                     return (

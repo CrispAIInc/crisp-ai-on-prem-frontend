@@ -112,7 +112,7 @@ export default function SourcesDropdown({
                 <div
                     ref={menuRef}
                     style={{ maxHeight: menuMaxHeight }}
-                    className={`absolute z-30 left-0 bg-white right-0 bg-surface border border-border rounded-xl shadow-md2 p-1.5 overflow-y-auto ${placement === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"}`}
+                    className={`absolute z-30 left-0 right-0 bg-white bg-surface border border-border rounded-xl shadow-md2 p-1.5 overflow-x-hidden overflow-y-auto overscroll-contain ${placement === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"}`}
                 >
                     {isKnowledgeBaseFetching && (
                         <div className="flex justify-center">
