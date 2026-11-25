@@ -9,7 +9,7 @@ import ReplayOutlinedIcon from "@mui/icons-material/ReplayOutlined";
 import { EventSourcePolyfill } from 'event-source-polyfill';
 import makeApiRequest from "../../api";
 import { MainContext } from "../../contexts/mainContext";
-import { decimalSecondsToHHMMSS, timeToSeconds } from '../../utils';
+import { decimalSecondsToHHMMSS, formatTimeObjectToTimestampString, formatTotalSecondsToTimeObject, reduceSecondsFromTimestamp, timeToSeconds } from '../../utils';
 import CustomSelectTwo from '../CustomSelectTwo';
 
 import { ProjectContext } from '../../contexts/projectContext.jsx';
@@ -20,6 +20,7 @@ import { useResizableSidebar } from '../../hooks/useResizableSidebar.js';
 import AnimatedText from '../AnimatedText/index.jsx';
 import ChatInput from '../ChatInput/index.jsx';
 import Chip from '../Chip/index.jsx';
+import { REDUCED_TIMESTAMP_SECONDS } from '../../globals.js';
 
 const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT;
 
@@ -373,6 +374,7 @@ const Interaction = () => {
 
         if (allRefs) {
             videoLinks = data.video_references.map((video) => {
+                video.timestamp = formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(video.timestamp, REDUCED_TIMESTAMP_SECONDS)));
                 noteReferences.videoLinks.push(video.source_path + " | Timestamp: " + video.timestamp);
                 refs["videoLinks"].push(video);
                 return (
@@ -381,6 +383,7 @@ const Interaction = () => {
             });
 
             keyframeLinks = data.keyframe_references.map((video) => {
+                video.timestamp = formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(video.timestamp, REDUCED_TIMESTAMP_SECONDS)));
                 noteReferences.keyframeLinks.push(video.source_path + " | Keyframe at: " + decimalSecondsToHHMMSS(video.timestamp));
                 refs["keyframeLinks"].push(video);
                 return (
@@ -405,6 +408,7 @@ const Interaction = () => {
             });
         } else {
             videoLinks = data.map((video) => {
+                video.timestamp = formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(video.timestamp, REDUCED_TIMESTAMP_SECONDS)));
                 const timestamps = `${video.source_path} | Timestamp: ${video.timestamp} | ${Number.isInteger(video.score * 100) ? video.score * 100 : (video.score * 100).toFixed(2)}%`;
 
                 noteReferences.videoLinks.push(timestamps);

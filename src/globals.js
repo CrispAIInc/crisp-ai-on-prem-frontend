@@ -3,6 +3,8 @@ export const REFRESH_TOKEN_KEY = 'refreshToken';
 export const EXPIRES_AT_KEY = 'expiresAt';
 export const AUTH_TOKEN_CHANGED_EVENT = "auth-token-changed";
 export const CURRENT_PROJECT_STORAGE_KEY = "current_project";
+export const REDUCED_TIMESTAMP_SECONDS = 5;
+
 export function clearStoredCurrentProject() {
     localStorage.removeItem(CURRENT_PROJECT_STORAGE_KEY);
 }

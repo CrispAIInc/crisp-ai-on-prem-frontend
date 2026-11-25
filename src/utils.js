@@ -560,9 +560,13 @@ export function reduceSecondsFromTimestamp(timestamp, reducedSeconds) {
     return newTotalSeconds;
 }
 
-export function formatTotalSecondsToTimestamp(totalSeconds) {
+export function formatTotalSecondsToTimeObject(totalSeconds) {
     const { hours, minutes, seconds } = fromSeconds(totalSeconds);
     return { h: hours, m: minutes, s: seconds };
+}
+
+export function formatTimeObjectToTimestampString({ h, m, s }) {
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
 export function randomUUID() {
