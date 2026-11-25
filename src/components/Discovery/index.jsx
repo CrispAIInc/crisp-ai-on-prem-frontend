@@ -5,11 +5,12 @@ import { Search, SearchX, Flame, Star } from "lucide-react";
 import IndexSearchBar from "../IndexSearchBar";
 import DiscoveryNotFound from "../DiscoveryNotFound";
 import makeApiRequest from '../../api';
-import { timeToSeconds } from '../../utils';
+import { formatTimeObjectToTimestampString, formatTotalSecondsToTimeObject, reduceSecondsFromTimestamp, timeToSeconds } from '../../utils';
 import useReferenceLinkClick from '../../hooks/useReferenceLinkClick';
 import { useToast } from '../../contexts/toastContext';
 import MediaCard from '../MediaCard';
 import AnimatedText from '../AnimatedText';
+import { REDUCED_TIMESTAMP_SECONDS } from '../../globals';
 
 export default function Discovery({
     className = "",
@@ -80,20 +81,20 @@ export default function Discovery({
                 setDiscoverySearchOutcome("found");
                 const source = knowledgeBase?.find(item => item.source_id === rest.source_id);
                 setDiscoveredSources({
-                    mainSource: { ...source, timestamp, page: Number(page), score },
+                    mainSource: { ...source, timestamp: formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(timestamp, REDUCED_TIMESTAMP_SECONDS))), page: Number(page), score },
                     additionalSources: additional_sources?.map(item => {
                         const sourceItem = knowledgeBase.find(el => el.source_id === item?.source_id);
                         return {
                             ...sourceItem,
-                            timestamp: item?.timestamp,
+                            timestamp: formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(item?.timestamp, REDUCED_TIMESTAMP_SECONDS))),
                             page: Number(item?.page) || -1,
                             score: item?.score
                         };
                     })
                 });
 
-                handleSourceLinkClick(null, { ...source, timestamp, page });
-                if (isPlayerReady && Boolean(timestamp)) player?.current?.seekTo(typeof timestamp === "number" ? timestamp : timeToSeconds(timestamp));
+                handleSourceLinkClick(null, { ...source, timestamp: formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(timestamp, REDUCED_TIMESTAMP_SECONDS))), page: Number(page), score });
+                if (isPlayerReady && Boolean(timestamp)) player?.current?.seekTo(typeof timestamp === "number" ? timestamp : timeToSeconds(formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(timestamp, REDUCED_TIMESTAMP_SECONDS)))));
             }
 
             setShowSearchModal(true);
