@@ -15,7 +15,7 @@ export default function useReferenceLinkClick(isFromChat = false) {
 
     const openResource = (resource) => {
         setFromChat(isFromChat);
-        return onThumbnailClick(null, resource);
+        onThumbnailClick(null, resource);
     };
 
     const handleVideoLinkClick = (video) => openResource(video);
