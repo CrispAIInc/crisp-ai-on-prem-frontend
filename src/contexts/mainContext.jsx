@@ -1377,44 +1377,94 @@ export default function MainProvider({ children, theme, setTheme }) {
   { key: "business_intelligence", label: "Business Intelligence", icon: PieChart },
 ];
      */
-    useEffect(() => {
-        if (!currentResource) return;
+    // useEffect(() => {
+    //     if (!currentResource) return;
 
-        if (activeTab === "enrich") {
-            setActiveStudioPanel(
-                enrichActiveTab === ENRICH_TABS.BUSINESS_INTELLIGENCE
-                    ? MAIN_STUDIO_PANELS.BUSINESS_INTELLIGENCE
-                    : MAIN_STUDIO_PANELS.METADATA
-            );
-            return;
-        }
+    //     if (activeTab === "enrich") {
+    //         setActiveStudioPanel(
+    //             enrichActiveTab === ENRICH_TABS.BUSINESS_INTELLIGENCE
+    //                 ? MAIN_STUDIO_PANELS.BUSINESS_INTELLIGENCE
+    //                 : MAIN_STUDIO_PANELS.METADATA
+    //         );
+    //         return;
+    //     }
 
-        if (activeTab === "create") {
-            setActiveStudioPanel(
-                createActiveTab === CREATE_TABS.BLOGS
-                    ? MAIN_STUDIO_PANELS.BLOGS
-                    : createActiveTab === CREATE_TABS.SHORTS
-                        ? MAIN_STUDIO_PANELS.SHORTS
-                        : MAIN_STUDIO_PANELS.DASHBOARDS
-            );
-            return;
-        }
+    //     if (activeTab === "create") {
+    //         setActiveStudioPanel(
+    //             createActiveTab === CREATE_TABS.BLOGS
+    //                 ? MAIN_STUDIO_PANELS.BLOGS
+    //                 : createActiveTab === CREATE_TABS.SHORTS
+    //                     ? MAIN_STUDIO_PANELS.SHORTS
+    //                     : MAIN_STUDIO_PANELS.DASHBOARDS
+    //         );
+    //         return;
+    //     }
 
-        if (activeTab === "engage") {
-            setActiveStudioPanel(
-                engageActiveTab === ENGAGE_TABS.ASSET_INTERACTION
-                    ? analyticsActiveTab
-                    : null
-            );
-            return;
-        }
+    //     if (activeTab === "engage") {
+    //         setActiveStudioPanel(
+    //             engageActiveTab === ENGAGE_TABS.ASSET_INTERACTION
+    //                 ? analyticsActiveTab
+    //                 : null
+    //         );
+    //         return;
+    //     }
 
-        if (currentResource) {
-            setActiveStudioPanel(MAIN_STUDIO_PANELS.METADATA);
-        }
-    }, [currentResource]);
+    //     if (currentResource) {
+    //         setActiveStudioPanel(MAIN_STUDIO_PANELS.METADATA);
+    //     }
+    // }, [currentResource]);
+
+
 
     // ANALYTICS
+
+    const currentResourceRef = useRef(currentResource);
+
+    useEffect(() => {
+        currentResourceRef.current = currentResource;
+    }, [currentResource]);
+
+    useEffect(() => {
+        if (!currentResourceRef.current) return;
+
+        switch (activeTab) {
+            case "enrich":
+                setActiveStudioPanel(
+                    enrichActiveTab === ENRICH_TABS.BUSINESS_INTELLIGENCE
+                        ? MAIN_STUDIO_PANELS.BUSINESS_INTELLIGENCE
+                        : MAIN_STUDIO_PANELS.METADATA
+                );
+                break;
+
+            case "create":
+                setActiveStudioPanel(
+                    createActiveTab === CREATE_TABS.BLOGS
+                        ? MAIN_STUDIO_PANELS.BLOGS
+                        : createActiveTab === CREATE_TABS.SHORTS
+                            ? MAIN_STUDIO_PANELS.SHORTS
+                            : MAIN_STUDIO_PANELS.DASHBOARDS
+                );
+                break;
+
+            case "interaction":
+                setActiveStudioPanel(
+                    engageActiveTab === ENGAGE_TABS.ASSETS_INTERACTION
+                        ? analyticsActiveTab
+                        : null
+                );
+                break;
+
+            default:
+                setActiveStudioPanel(MAIN_STUDIO_PANELS.METADATA);
+        }
+    }, [
+        activeTab,
+        analyticsActiveTab,
+        createActiveTab,
+        engageActiveTab,
+        enrichActiveTab,
+    ]);
+
     const [currentSegment, setCurrentSegment] = useState(null);
     const [segmentDescriptions, setSegmentDescriptions] = useState([]);
 

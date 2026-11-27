@@ -1,12 +1,14 @@
 import { useContext } from 'react';
 import { MainContext } from "../contexts/mainContext.jsx";
 import { useToast } from "../contexts/toastContext.jsx";
+import { MAIN_STUDIO_PANELS } from '../globals.js';
 
 export default function useReferenceLinkClick(isFromChat = false) {
     const {
         setFromChat,
         knowledgeBase,
         onThumbnailClick,
+        setActiveStudioPanel
     } = useContext(MainContext);
 
     const {
@@ -16,6 +18,7 @@ export default function useReferenceLinkClick(isFromChat = false) {
     const openResource = (resource) => {
         setFromChat(isFromChat);
         onThumbnailClick(null, resource);
+        setActiveStudioPanel(MAIN_STUDIO_PANELS.METADATA);
     };
 
     const handleVideoLinkClick = (video) => openResource(video);
