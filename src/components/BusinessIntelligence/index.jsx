@@ -208,12 +208,12 @@ function BusinessIntelligence({ embedded = false }) {
 
             if (!sourceHasMetadata) {
                 setStep(STEPS[0]);
-                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], [selectedSources[0]], { isGraph: true });
+                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], selectedSources, { isGraph: true });
             }
 
             setStep(STEPS[1]);
             const payload = {
-                sources: { file_type: selectedSources[0].file_type, source_id: selectedSources[0].source_id, index_id: selectedSources[0].index_id },
+                sources: selectedSources.map(source => ({ file_type: source.file_type, source_id: source.source_id, index_id: source.index_id })),
                 indexes: selectedIndexIds,
                 selectedOptions: ["graph"],
                 inputContext: context,
