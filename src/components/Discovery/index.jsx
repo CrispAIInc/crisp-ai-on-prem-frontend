@@ -81,19 +81,19 @@ export default function Discovery({
                 setDiscoverySearchOutcome("found");
                 const source = knowledgeBase?.find(item => item.source_id === rest.source_id);
                 setDiscoveredSources({
-                    mainSource: { ...source, timestamp: formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(timestamp, REDUCED_TIMESTAMP_SECONDS))), page: Number(page), score },
+                    mainSource: { ...source, timestamp: timestamp ? formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(timestamp, REDUCED_TIMESTAMP_SECONDS))) : null, page: Number(page), score },
                     additionalSources: additional_sources?.map(item => {
                         const sourceItem = knowledgeBase.find(el => el.source_id === item?.source_id);
                         return {
                             ...sourceItem,
-                            timestamp: formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(item?.timestamp, REDUCED_TIMESTAMP_SECONDS))),
+                            timestamp: item?.timestamp ? formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(item?.timestamp, REDUCED_TIMESTAMP_SECONDS))) : null,
                             page: Number(item?.page) || -1,
                             score: item?.score
                         };
                     })
                 });
 
-                handleSourceLinkClick(null, { ...source, timestamp: formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(timestamp, REDUCED_TIMESTAMP_SECONDS))), page: Number(page), score });
+                handleSourceLinkClick(null, { ...source, timestamp: timestamp ? formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(timestamp, REDUCED_TIMESTAMP_SECONDS))) : null, page: Number(page), score });
                 if (isPlayerReady && Boolean(timestamp)) player?.current?.seekTo(typeof timestamp === "number" ? timestamp : timeToSeconds(formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(timestamp, REDUCED_TIMESTAMP_SECONDS)))));
             }
 
