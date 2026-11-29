@@ -1450,7 +1450,9 @@ export default function MainProvider({ children, theme, setTheme }) {
                 setActiveStudioPanel(
                     engageActiveTab === ENGAGE_TABS.ASSETS_INTERACTION
                         ? analyticsActiveTab
-                        : null
+                        : currentResourceRef.current
+                            ? MAIN_STUDIO_PANELS.METADATA
+                            : null
                 );
                 break;
 
@@ -1458,6 +1460,7 @@ export default function MainProvider({ children, theme, setTheme }) {
                 setActiveStudioPanel(MAIN_STUDIO_PANELS.METADATA);
         }
     }, [
+        currentResource,
         activeTab,
         analyticsActiveTab,
         createActiveTab,
