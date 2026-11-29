@@ -66,8 +66,8 @@ function BusinessIntelligence({ embedded = false }) {
 
 
 
-    const sources = knowledgeBase.filter(item => item.file_type === "video" || item.file_type === "pdf");
-    const selectedSources = sources.filter(item => sourceIds.includes(item.source_id));
+    // const sources = knowledgeBase.filter(item => item.file_type === "video" || item.file_type === "pdf");
+    const selectedSources = knowledgeBase.filter(item => sourceIds.includes(item.source_id));
     const indexOptions = (categoryOptions || []).filter(({ id, value }) => id !== 'N/A' && value !== 'all');
     // This state displays the current process description during the generation phase.
 
