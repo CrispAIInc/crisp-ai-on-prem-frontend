@@ -208,7 +208,7 @@ function BusinessIntelligence({ embedded = false }) {
 
             if (!sourceHasMetadata) {
                 setStep(STEPS[0]);
-                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], selectedSources, { isGraph: true });
+                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], selectedSources.filter(item => item.file_type !== 'img'), { isGraph: true });
             }
 
             setStep(STEPS[1]);
