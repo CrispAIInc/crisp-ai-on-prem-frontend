@@ -74,7 +74,8 @@ function BusinessIntelligence({ embedded = false }) {
 
     const selectedSourceType = selectedSources[0]?.file_type;
     const canGenerate = !isProjectReadOnly && (sourceIds.length > 0 || selectedIndexIds.length > 0) && context.trim().length > 0;
-    const sourceHasMetadata = Boolean(selectedSources[0]?.metadata?.summary?.content?.length > 0 && selectedSources[0]?.metadata?.highlights?.content?.length > 0 && selectedSources[0]?.metadata?.chapters?.content?.length > 0);
+    // const sourceHasMetadata = Boolean(selectedSources[0]?.metadata?.summary?.content?.length > 0 && selectedSources[0]?.metadata?.highlights?.content?.length > 0 && selectedSources[0]?.metadata?.chapters?.content?.length > 0);
+    const sourceHasMetadata = selectedSources.filter(item => item.file_type !== "img").some(source => source.metadata?.summary?.content?.length > 0 && source.metadata?.highlights?.content?.length > 0 && source.metadata?.chapters?.content?.length > 0);
 
     useEffect(() => {
         function handleClickOutside(event) {
