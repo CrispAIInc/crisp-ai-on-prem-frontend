@@ -222,8 +222,8 @@ function BusinessIntelligence({ embedded = false }) {
                 ontology: jsonInput,
                 title,
                 isFullSource: fullLength,
-                from: selectedSources[0].file_type === "video" ? formatTime(start) : Number(from),
-                to: selectedSources[0].file_type === "video" ? formatTime(end) : Number(to),
+                from: selectedSources.length > 0 ? (selectedSources[0].file_type === "video" ? formatTime(start) : Number(from)) : undefined,
+                to: selectedSources.length > 0 ? (selectedSources[0].file_type === "video" ? formatTime(end) : Number(to)) : undefined,
             };
             let response = await makeApiRequest('/graphs', 'POST', payload);
 
