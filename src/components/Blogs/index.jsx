@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Field from '../Field';
 import SourcesDropdown from '../SourcesDropdown';
 import { MainContext } from '../../contexts/mainContext';
@@ -8,7 +8,9 @@ import PageNumbersPicker from '../PageNumbersPicker';
 import { ProjectContext } from '../../contexts/projectContext';
 import {
     Info,
-    Sparkles
+    Sparkles,
+    ChevronDown,
+    Check
 } from "lucide-react";
 import { formatTime, isValidPageFrame, isValidTimeFrame } from '../../utils';
 import useMetadata from '../../hooks/useMetadata';
@@ -31,11 +33,23 @@ function Blogs({ embedded = false }) {
         setSelectedBlog,
         setBlogs,
         setActiveStudioPanel,
+        categoryOptions
     } = useContext(MainContext);
 
     const { generateMetadata } = useMetadata();
 
     const { notify } = useToast();
+
+
+    const [selectionMode, setSelectionMode] = useState('assets');
+    const [selectedIndexIds, setSelectedIndexIds] = useState([]);
+    const [isIndexesDropdownOpen, setIsIndexesDropdownOpen] = useState(false);
+    const [indexesDropdownPlacement, setIndexesDropdownPlacement] = useState('bottom');
+    const [indexesMenuMaxHeight, setIndexesMenuMaxHeight] = useState(240);
+    const indexesDropdownRef = useRef(null);
+    const indexesMenuRef = useRef(null);
+
+    const indexOptions = (categoryOptions || []).filter(({ id, value }) => id !== 'N/A' && value !== 'all');
 
 
     const [sourceIds, setSourceIds] = useState([]);
@@ -54,10 +68,74 @@ function Blogs({ embedded = false }) {
 
     const sources = knowledgeBase.filter(item => item.file_type === "video" || item.file_type === "pdf");
     const selectedSources = sources.filter(item => sourceIds.includes(item.source_id));
+    const selectedSourcesWithoutImages = selectedSources.filter(item => item.file_type !== "img");
     const [to, setTo] = useState(selectedSources[0]?.total_pages || DEFAULT_TOTAL_PDF_PAGES);
     const selectedSourceType = selectedSources[0]?.file_type;
-    const canGenerate = !isProjectReadOnly && sourceIds.length > 0 && context.trim().length > 0 && !schemaError;
+
+
+    const canGenerate = !isProjectReadOnly && (sourceIds.length > 0 || selectedIndexIds.length > 0) && context.trim().length > 0 && !schemaError;
     const sourceHasMetadata = Boolean(selectedSources[0]?.metadata?.summary?.content?.length > 0 && selectedSources[0]?.metadata?.highlights?.content?.length > 0 && selectedSources[0]?.metadata?.chapters?.content?.length > 0);
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (indexesDropdownRef.current && !indexesDropdownRef.current.contains(event.target)) {
+                setIsIndexesDropdownOpen(false);
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    useLayoutEffect(() => {
+        if (!isIndexesDropdownOpen || !indexesDropdownRef.current || !indexesMenuRef.current) return;
+
+        const positionMenu = () => {
+            const triggerRect = indexesDropdownRef.current.getBoundingClientRect();
+            const menuHeight = indexesMenuRef.current.scrollHeight;
+            const gap = 6;
+            const spaceAbove = Math.max(0, triggerRect.top - gap);
+            const spaceBelow = Math.max(0, window.innerHeight - triggerRect.bottom - gap);
+            const shouldOpenAbove = spaceBelow < menuHeight && spaceAbove > spaceBelow;
+            const availableSpace = shouldOpenAbove ? spaceAbove : spaceBelow;
+
+            setIndexesDropdownPlacement(shouldOpenAbove ? 'top' : 'bottom');
+            setIndexesMenuMaxHeight(Math.min(240, availableSpace));
+        };
+
+        positionMenu();
+        window.addEventListener('resize', positionMenu);
+        window.addEventListener('scroll', positionMenu, true);
+
+        return () => {
+            window.removeEventListener('resize', positionMenu);
+            window.removeEventListener('scroll', positionMenu, true);
+        };
+    }, [isIndexesDropdownOpen, indexOptions.length]);
+
+    function changeSelectionMode(mode) {
+        if (mode === selectionMode) return;
+        setSelectionMode(mode);
+        setSelectedIndexIds([]);
+        setSourceIds([]);
+        setIsIndexesDropdownOpen(false);
+    }
+
+    function toggleIndex(indexId) {
+        // only include one index if array is empty, if there is an index, change it with indexId
+        setSelectedIndexIds(previous => (
+            previous.length === 0
+                ? [indexId]
+                : previous[0] === indexId
+                    ? []
+                    : [indexId]
+        ));
+        // setSelectedIndexIds(previous => (
+        //     previous.includes(indexId)
+        //         ? previous.filter(id => id !== indexId)
+        //         : [...previous, indexId]
+        // ));
+    }
 
     function handleBusinessSchemaChange(value) {
         setBusinessSchema(value);
@@ -112,19 +190,29 @@ function Blogs({ embedded = false }) {
                 await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], [selectedSources[0]], { isGraph: true });
             }
 
+            if (!sourceHasMetadata && selectedSourcesWithoutImages.length > 0) {
+                setStep(STEPS[0]);
+                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], selectedSources.filter(item => item.file_type !== 'img'), { isGraph: true });
+            } else if (selectedIndexIds.length > 0) {
+                setStep(STEPS[0]);
+                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], knowledgeBase.filter(item => item.index_id === selectedIndexIds[0]).filter(item => item.file_type !== 'img'), { isGraph: true });
+            }
+
             // =============== generating blog ===================
             setStep(STEPS[2]);
             const payload = {
-                sources: {
-                    file_type: selectedSources[0].file_type,
-                    source_id: selectedSources[0].source_id,
-                    index_id: selectedSources[0].index_id,
-                    source_path: selectedSources[0].source_path,
-                    category: selectedSources[0].category,
-                },
+                // sources: {
+                //     file_type: selectedSources[0].file_type,
+                //     source_id: selectedSources[0].source_id,
+                //     index_id: selectedSources[0].index_id,
+                //     source_path: selectedSources[0].source_path,
+                //     category: selectedSources[0].category,
+                // },
+                sources: selectedSources.map(source => ({ file_type: source.file_type, source_id: source.source_id, index_id: source.index_id, source_path: source.source_path, category: source.category })),
+                indexes: selectedIndexIds,
                 isFullSource: fullLength,
-                from: selectedSources[0].file_type === "video" ? formatTime(start) : Number(from),
-                to: selectedSources[0].file_type === "video" ? formatTime(end) : Number(to),
+                from: selectedSources.length > 0 ? (selectedSources[0].file_type === "video" ? formatTime(start) : Number(from)) : undefined,
+                to: selectedSources.length > 0 ? (selectedSources[0].file_type === "video" ? formatTime(end) : Number(to)) : undefined,
                 context,
                 inputContext: context,
                 title: title.trim(),
@@ -169,13 +257,122 @@ function Blogs({ embedded = false }) {
             )}
 
             <div className={`flex-1 min-h-0 overflow-y-auto ${horizontalPadding} ${embedded ? "pt-3.5 pb-3 mb-0" : "mb-3"}`}>
-                <Field label="Assets">
-                    <SourcesDropdown
-                        sources={sources}
-                        selectedSourceIds={sourceIds}
-                        onSelectedSourceIdsChange={setSourceIds}
-                        isMultiple={false}
-                    />
+                <Field label={selectionMode === 'assets' ? 'Assets' : 'Indexes'}>
+                    <div className="flex items-center gap-1">
+                        <div className="flex items-center rounded-lg border border-border p-0.5" role="group" aria-label="Selection type">
+                            <button
+                                type="button"
+                                onClick={() => changeSelectionMode('assets')}
+                                aria-pressed={selectionMode === 'assets'}
+                                className={`rounded-md px-2.5 py-1.5 text-[11px] ${selectionMode === 'assets' ? 'bg-gray-200 text-ink' : 'text-ink-muted hover:text-ink'}`}
+                            >
+                                Assets
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => changeSelectionMode('indexes')}
+                                aria-pressed={selectionMode === 'indexes'}
+                                className={`rounded-md px-2.5 py-1.5 text-[11px] ${selectionMode === 'indexes' ? 'bg-gray-200 text-ink' : 'text-ink-muted hover:text-ink'}`}
+                            >
+                                Indexes
+                            </button>
+                        </div>
+                        {selectionMode === 'indexes' ? (
+                            <div ref={indexesDropdownRef} className="relative">
+                                <button
+                                    type="button"
+                                    onClick={() => setIsIndexesDropdownOpen(open => !open)}
+                                    aria-expanded={isIndexesDropdownOpen}
+                                    className="flex items-center justify-between gap-2 border border-border rounded-lg p-2 text-[11px] text-ink bg-surface hover:border-border-strong"
+                                >
+                                    <span className="whitespace-nowrap">
+                                        {selectedIndexIds.length
+                                            ? `${selectedIndexIds.length} index${selectedIndexIds.length > 1 ? 'es' : ''} selected`
+                                            : 'Select index(es)'}
+                                    </span>
+                                    <ChevronDown size={14} className={`text-ink-muted shrink-0 transition-transform ${isIndexesDropdownOpen ? 'rotate-180' : ''}`} />
+                                </button>
+                                {isIndexesDropdownOpen && (
+                                    <div
+                                        ref={indexesMenuRef}
+                                        style={{ maxHeight: indexesMenuMaxHeight }}
+                                        className={`absolute z-30 left-0 min-w-full w-max max-w-64 overflow-x-hidden overflow-y-auto overscroll-contain bg-white border border-border rounded-xl shadow-md p-1.5 ${indexesDropdownPlacement === 'top' ? 'bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]'}`}
+                                    >
+                                        {indexOptions.length ? indexOptions.map(index => {
+                                            const checked = selectedIndexIds.includes(String(index.id));
+                                            return (
+                                                <button
+                                                    key={index.id}
+                                                    type="button"
+                                                    onClick={() => toggleIndex(String(index.id))}
+                                                    className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left hover:bg-surface-alt"
+                                                >
+                                                    <span className="flex-1 text-[12.5px] text-ink truncate">{index.label}</span>
+                                                    <span className={`w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 ${checked ? 'bg-primary-300 border-primary-200 text-white' : 'border-border-strong'}`}>
+                                                        {checked && <Check size={10} strokeWidth={3} />}
+                                                    </span>
+                                                </button>
+                                            );
+                                        }) : (
+                                            <div className="px-2.5 py-3 text-[12.5px] text-ink-muted text-center">No indexes available</div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
+                            <SourcesDropdown
+                                sources={knowledgeBase}
+                                selectedSourceIds={sourceIds}
+                                onSelectedSourceIdsChange={setSourceIds}
+                            />
+                        )}
+                    </div>
+                    {/* {selectionMode === 'indexes' && (
+                                        <p className="mt-1.5 text-[11px] text-ink-muted">
+                                            Business intelligence generation currently requires selecting an asset.
+                                        </p>
+                                    )} */}
+                </Field>
+
+                <Field label="">
+                    {/* FULL ASSET LENGTH */}
+                    {
+                        (selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img")) && (
+                            <label className="flex items-center gap-2 text-[12.5px] font-medium text-ink cursor-pointer w-fit">
+                                <input
+                                    type="checkbox"
+                                    checked={fullLength}
+                                    onChange={(e) => setFullLength(e.target.checked)}
+                                    className="w-4 h-4 rounded accent-primary"
+                                />
+                                Include full asset length
+                            </label>
+                        )
+                    }
+
+                    {
+                        (!fullLength && selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img")) && (
+                            <>
+                                {
+                                    selectedSourceType === "video" ? (
+                                        <TimestampPicker
+                                            start={start}
+                                            setStart={setStart}
+                                            end={end}
+                                            setEnd={setEnd}
+                                        />
+                                    ) : selectedSourceType === "pdf" ? (
+                                        <PageNumbersPicker
+                                            totalPages={selectedSources[0]?.total_pages || DEFAULT_TOTAL_PDF_PAGES}
+                                            setStart={setFrom}
+                                            setEnd={setTo}
+                                            isDisabled={fullLength}
+                                        />
+                                    ) : null
+                                }
+                            </>
+                        )
+                    }
                 </Field>
 
                 <Field label="Context">
@@ -230,7 +427,7 @@ function Blogs({ embedded = false }) {
                 </div>
 
                 {/* FULL ASSET LENGTH */}
-                <Field label="">
+                {/* <Field label="">
                     {
                         selectedSources.length > 0 && (
                             <label className="flex items-center gap-2 text-[12.5px] font-medium text-ink cursor-pointer w-fit">
@@ -268,7 +465,7 @@ function Blogs({ embedded = false }) {
                             </>
                         )
                     }
-                </Field>
+                </Field> */}
 
                 <Field label="Title (Optional)">
                     <input
