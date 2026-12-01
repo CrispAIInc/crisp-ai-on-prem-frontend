@@ -124,11 +124,19 @@ function BusinessIntelligence({ embedded = false }) {
     }
 
     function toggleIndex(indexId) {
+        // only include one index if array is empty, if there is an index, change it with indexId
         setSelectedIndexIds(previous => (
-            previous.includes(indexId)
-                ? previous.filter(id => id !== indexId)
-                : [...previous, indexId]
+            previous.length === 0
+                ? [indexId]
+                : previous[0] === indexId
+                    ? []
+                    : [indexId]
         ));
+        // setSelectedIndexIds(previous => (
+        //     previous.includes(indexId)
+        //         ? previous.filter(id => id !== indexId)
+        //         : [...previous, indexId]
+        // ));
     }
 
 
@@ -208,9 +216,14 @@ function BusinessIntelligence({ embedded = false }) {
             setIsGenerating(true);
             setStep("");
 
+            console.log(selectedIndexIds);
+
             if (!sourceHasMetadata && selectedSourcesWithoutImages.length > 0) {
                 setStep(STEPS[0]);
-                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], selectedSourcesWithoutImages, { isGraph: true });
+                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], selectedSources.filter(item => item.file_type !== 'img'), { isGraph: true });
+            } else if (selectedIndexIds.length > 0) {
+                setStep(STEPS[0]);
+                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], knowledgeBase.filter(item => item.index_id === selectedIndexIds[0]).filter(item => item.file_type !== 'img'), { isGraph: true });
             }
 
             setStep(STEPS[1]);
@@ -338,7 +351,7 @@ function BusinessIntelligence({ embedded = false }) {
                 <Field label="">
                     {/* FULL ASSET LENGTH */}
                     {
-                        selectedSources.length > 0 && (
+                        (selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img")) && (
                             <label className="flex items-center gap-2 text-[12.5px] font-medium text-ink cursor-pointer w-fit">
                                 <input
                                     type="checkbox"
@@ -352,7 +365,7 @@ function BusinessIntelligence({ embedded = false }) {
                     }
 
                     {
-                        !fullLength && (
+                        (!fullLength && selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img")) && (
                             <>
                                 {
                                     selectedSourceType === "video" ? (
