@@ -264,7 +264,7 @@ export default function MainProvider({ children, theme, setTheme }) {
     const [engageActiveTab, setEngageActiveTab] = useState(ENGAGE_TABS.CORPUS_INTERACTION);
 
     // Create state - persists across tab switches
-    const [createActiveTab, setCreateActiveTab] = useState(CREATE_TABS.SHORTS);
+    const [createActiveTab, setCreateActiveTab] = useState(CREATE_TABS.BLOGS);
 
     // Analytics state - persists across tab switches
     const [analyticsActiveTab, setAnalyticsActiveTab] = useState('time-segments');
