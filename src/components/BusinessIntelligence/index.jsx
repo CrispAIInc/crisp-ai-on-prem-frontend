@@ -216,8 +216,6 @@ function BusinessIntelligence({ embedded = false }) {
             setIsGenerating(true);
             setStep("");
 
-            console.log(selectedIndexIds);
-
             if (!sourceHasMetadata && selectedSourcesWithoutImages.length > 0) {
                 setStep(STEPS[0]);
                 await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], selectedSources.filter(item => item.file_type !== 'img'), { isGraph: true });
@@ -314,14 +312,22 @@ function BusinessIntelligence({ embedded = false }) {
                                     >
                                         {indexOptions.length ? indexOptions.map(index => {
                                             const checked = selectedIndexIds.includes(String(index.id));
+                                            const hasAssets = knowledgeBase.some(asset => String(asset.index_id) === String(index.id));
                                             return (
                                                 <button
                                                     key={index.id}
                                                     type="button"
+                                                    disabled={!hasAssets}
                                                     onClick={() => toggleIndex(String(index.id))}
-                                                    className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left hover:bg-surface-alt"
+                                                    title={!hasAssets ? 'This index cannot be used because it has no assets.' : undefined}
+                                                    className="w-full flex items-center gap-2 px-2 py-2 rounded-lg text-left hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-60"
                                                 >
                                                     <span className="flex-1 text-[12.5px] text-ink truncate">{index.label}</span>
+                                                    {!hasAssets && (
+                                                        <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium text-ink-muted bg-gray-100">
+                                                            No assets
+                                                        </span>
+                                                    )}
                                                     <span className={`w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0 ${checked ? 'bg-primary-300 border-primary-200 text-white' : 'border-border-strong'}`}>
                                                         {checked && <Check size={10} strokeWidth={3} />}
                                                     </span>
