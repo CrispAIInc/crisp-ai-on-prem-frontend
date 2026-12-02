@@ -66,8 +66,8 @@ function Blogs({ embedded = false }) {
     const [isSchemaInfoOpen, setIsSchemaInfoOpen] = useState(false);
     const fileInputRef = useRef(null);
 
-    const sources = knowledgeBase.filter(item => item.file_type === "video" || item.file_type === "pdf");
-    const selectedSources = sources.filter(item => sourceIds.includes(item.source_id));
+    // const sources = knowledgeBase.filter(item => item.file_type === "video" || item.file_type === "pdf");
+    const selectedSources = knowledgeBase.filter(item => sourceIds.includes(item.source_id));
     const selectedSourcesWithoutImages = selectedSources.filter(item => item.file_type !== "img");
     const [to, setTo] = useState(selectedSources[0]?.total_pages || DEFAULT_TOTAL_PDF_PAGES);
     const selectedSourceType = selectedSources[0]?.file_type;
@@ -198,10 +198,10 @@ function Blogs({ embedded = false }) {
             setStep("");
 
             // ============== generating metadata =====================
-            if (!sourceHasMetadata) {
-                setStep(STEPS[0]);
-                await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], [selectedSources[0]], { isGraph: true });
-            }
+            // if (!sourceHasMetadata) {
+            //     setStep(STEPS[0]);
+            //     await generateMetadata("", "medium", [{ id: "summary" }, { id: "highlights" }, { id: "chapters" }], [selectedSources[0]], { isGraph: true });
+            // }
 
             if (!sourceHasMetadata && selectedSourcesWithoutImages.length > 0) {
                 setStep(STEPS[0]);
@@ -223,7 +223,7 @@ function Blogs({ embedded = false }) {
                 // },
                 sources: selectedSources.map(source => ({ file_type: source.file_type, source_id: source.source_id, index_id: source.index_id, source_path: source.source_path, category: source.category })),
                 indexes: selectedIndexIds,
-                isFullSource: fullLength,
+                isFullSource: canShowAssetLengthPicker ? fullLength : null,
                 from: canShowAssetLengthPicker ? (selectedSources[0].file_type === "video" ? formatTime(start) : Number(from)) : undefined,
                 to: canShowAssetLengthPicker ? (selectedSources[0].file_type === "video" ? formatTime(end) : Number(to)) : undefined,
                 context,
