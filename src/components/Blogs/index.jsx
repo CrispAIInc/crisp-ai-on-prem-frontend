@@ -171,12 +171,25 @@ function Blogs({ embedded = false }) {
         try {
             if (!canGenerate) return;
 
-            if (!fullLength && selectedSources[0].file_type === "video" && !isValidTimeFrame(selectedSources[0].source_duration, start, end)) {
-                throw new Error("Invalid time frame selected.");
-            }
+            if (!fullLength && canShowAssetLengthPicker) {
+                const source = selectedSources[0];
 
-            if (!fullLength && selectedSources[0].file_type === "pdf" && !isValidPageFrame(selectedSources[0].total_pages, from, to)) {
-                throw new Error("Invalid page frame selected.");
+                switch (source.file_type) {
+                    case "video":
+                        if (!isValidTimeFrame(source.source_duration, start, end)) {
+                            throw new Error("Invalid time frame selected.");
+                        }
+                        break;
+
+                    case "pdf":
+                        if (!isValidPageFrame(source.total_pages, from, to)) {
+                            throw new Error("Invalid page frame selected.");
+                        }
+                        break;
+
+                    default:
+                        break;
+                }
             }
 
 
@@ -211,8 +224,8 @@ function Blogs({ embedded = false }) {
                 sources: selectedSources.map(source => ({ file_type: source.file_type, source_id: source.source_id, index_id: source.index_id, source_path: source.source_path, category: source.category })),
                 indexes: selectedIndexIds,
                 isFullSource: fullLength,
-                from: selectedSources.length > 0 ? (selectedSources[0].file_type === "video" ? formatTime(start) : Number(from)) : undefined,
-                to: selectedSources.length > 0 ? (selectedSources[0].file_type === "video" ? formatTime(end) : Number(to)) : undefined,
+                from: canShowAssetLengthPicker ? (selectedSources[0].file_type === "video" ? formatTime(start) : Number(from)) : undefined,
+                to: canShowAssetLengthPicker ? (selectedSources[0].file_type === "video" ? formatTime(end) : Number(to)) : undefined,
                 context,
                 inputContext: context,
                 title: title.trim(),
@@ -244,6 +257,7 @@ function Blogs({ embedded = false }) {
     }
 
     const horizontalPadding = embedded ? "px-[14px]" : "px-[14px]";
+    const canShowAssetLengthPicker = selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img");
 
     return (
         <div className="h-full min-h-0 flex flex-col overflow-hidden bg-white">
@@ -345,7 +359,7 @@ function Blogs({ embedded = false }) {
                 <Field label="">
                     {/* FULL ASSET LENGTH */}
                     {
-                        (selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img")) && (
+                        (canShowAssetLengthPicker) && (
                             <label className="flex items-center gap-2 text-[12.5px] font-medium text-ink cursor-pointer w-fit">
                                 <input
                                     type="checkbox"
@@ -359,7 +373,7 @@ function Blogs({ embedded = false }) {
                     }
 
                     {
-                        (!fullLength && selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img")) && (
+                        (!fullLength && canShowAssetLengthPicker) && (
                             <>
                                 {
                                     selectedSourceType === "video" ? (
