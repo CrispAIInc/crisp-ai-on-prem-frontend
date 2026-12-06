@@ -235,7 +235,7 @@ function Blogs({ embedded = false }) {
 
             if (success) {
                 setStep(STEPS[3]);
-                setBlogs(prev => [...prev, newBlog]);
+                // setBlogs(prev => [...prev, newBlog]);
                 setSelectedBlog(newBlog);
                 setActiveStudioPanel(MAIN_STUDIO_PANELS.BLOGS);
                 // setShowBlogModal(true);

@@ -37,7 +37,7 @@ const BlogItem = ({ blog, onClick, active = false }) => {
     const handleDelete = async () => {
         setIsDeleting(true);
         try {
-            const { success, message } = await makeApiRequest(`blog/${blog.blog_id}`, 'DELETE');
+            const { success, message } = await makeApiRequest(`/blogs/${blog.blog_id}`, 'DELETE');
             if (success) {
                 setBlogs(prev => prev.filter(b => b.blog_id !== blog.blog_id));
                 if (selectedBlog?.blog_id === blog.blog_id) {
