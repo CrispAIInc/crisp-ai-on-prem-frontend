@@ -158,35 +158,37 @@ export default function BlogsDetails() {
                     </div>
                 </div>
 
-                {isSaved ? (
-                    <button
-                        type="button"
-                        onClick={handleDownload}
-                        disabled={isDownloading || !selectedBlog.blog_url}
-                        className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-primary-300 hover:text-primary-300 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        <Download size={14} />
-                        {isDownloading ? "Downloading..." : "Download"}
-                    </button>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={() => setShowTitleModal(true)}
-                        disabled={isSaving}
-                        className="flex shrink-0 items-center gap-1.5 rounded-lg border border-primary-300 px-3 py-2 text-xs font-medium text-primary-300 transition-colors hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                        <SaveCheck size={14} />
-                        Save blog
-                    </button>
-                )}
+                <div className="flex items-center gap-1">
+                    {isSaved ? (
+                        <button
+                            type="button"
+                            onClick={handleDownload}
+                            disabled={isDownloading || !selectedBlog.blog_url}
+                            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-primary-300 hover:text-primary-300 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <Download size={14} />
+                            {isDownloading ? "Downloading..." : "Download"}
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={() => setShowTitleModal(true)}
+                            disabled={isSaving}
+                            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-primary-300 px-3 py-2 text-xs font-medium text-primary-300 transition-colors hover:bg-primary-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <SaveCheck size={14} />
+                            Save blog
+                        </button>
+                    )}
 
-                <RippleButton
-                    cssClasses="px-2 flex items-center gap-1 py-2 text-sm rounded"
-                    onClick={() => setSelectedBlog(null)}
-                >
-                    <X size={16} />
-                    Close
-                </RippleButton>
+                    <RippleButton
+                        cssClasses="px-2 flex items-center gap-1 py-2 text-sm rounded"
+                        onClick={() => setSelectedBlog(null)}
+                    >
+                        <X size={16} />
+                        Close
+                    </RippleButton>
+                </div>
             </header>
 
             <div className="min-h-0 flex-1 overflow-auto bg-surface-alt p-4">
