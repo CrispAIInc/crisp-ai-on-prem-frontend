@@ -6,7 +6,7 @@ import Blogs from "../Blogs";
 import Shorts from "../Shorts";
 
 const TABS = [
-    { id: CREATE_TABS.BLOGS, label: "Blogs", icon: BookOpen, isDisabled: true },
+    { id: CREATE_TABS.BLOGS, label: "Blogs", icon: BookOpen },
     { id: CREATE_TABS.SHORTS, label: "Shorts", icon: Clapperboard },
     { id: CREATE_TABS.DASHBOARDS, label: "Dashboards", icon: LayoutDashboard },
 ];
