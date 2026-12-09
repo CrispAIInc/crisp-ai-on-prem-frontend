@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { MainContext } from '../contexts/mainContext';
 
 import { Checkbox } from "@mui/material";
+// import { Info } from "lucide-react";
 
 const PRESETS = [
   { id: "low", label: "Low", description: "1 frame / 5 sec", fps: 1, interval: 5 },
@@ -17,12 +18,17 @@ export default function VideoProcessingSettings({ value, onChange }) {
     isDetailedMode,
     setIsDetailedMode,
     videoCaptionContext,
-    setVideoCaptionContext
+    setVideoCaptionContext,
+    videoBusinessSchema,
+    setVideoBusinessSchema
   } = useContext(MainContext);
 
   const [selected, setSelected] = useState(value?.mode ?? "medium");
   const [customFrames, setCustomFrames] = useState(value?.frames ?? 3);
   const [customInterval, setCustomInterval] = useState(value?.interval ?? 1);
+  const [schemaError, setSchemaError] = useState("");
+  // const [isSchemaInfoOpen, setIsSchemaInfoOpen] = useState(false);
+  const fileInputRef = useRef(null);
 
   const textareaRef = useRef(null);
 
@@ -67,10 +73,40 @@ export default function VideoProcessingSettings({ value, onChange }) {
     }
   };
 
+  function handleBusinessSchemaChange(value) {
+    setVideoBusinessSchema(value);
+    if (!value.trim()) {
+      setSchemaError("");
+      return;
+    }
+
+    try {
+      JSON.parse(value);
+      setSchemaError("");
+    } catch {
+      setSchemaError("Invalid business schema!");
+    }
+  }
+
+  function handleSchemaFileUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      handleBusinessSchemaChange(String(reader.result || ""));
+    };
+    reader.onerror = () => {
+      setSchemaError("Could not read the business schema file.");
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
   const isCustom = selected === "custom";
 
   return (
-    <div className="w-full max-w-sm rounded-2xl overflow-hidden font-sans">
+    <div className="w-full max-w-sm overflow-hidden font-sans">
       {/* Options */}
       <div className="px-3 py-2 space-y-2">
         {PRESETS.map((preset) => {
@@ -199,6 +235,39 @@ export default function VideoProcessingSettings({ value, onChange }) {
           className={`w-full py-2 mt-2 overflow-y-auto leading-6 bg-transparent outline-none resize-none text-md max-h-28 placeholder:text-neutral-400 *:${theme === 'light' ? 'text-textColor-100 !border !border-textColor-200/20' : 'text-textColor-300 !border !border-textColor-200/20'} rounded-xl px-3 [&::-webkit-scrollbar]:h-1
         [&::-webkit-scrollbar-thumb]:rounded-full ${theme === "light" ? '[&::-webkit-scrollbar-track]:bg-gray-200 [&::-webkit-scrollbar-thumb]:bg-neutral-400 hover:[&::-webkit-scrollbar-thumb]:bg-neutral-500' : '[&::-webkit-scrollbar-track]:bg-neutral-800 [&::-webkit-scrollbar-thumb]:bg-neutral-600 hover:[&::-webkit-scrollbar-thumb]:bg-neutral-700'}`}
         />
+      </div>
+
+
+      {/* JSON INPUT */}
+      <div
+        className={`px-3 pb-4 transition-all duration-200 ease-in-out`}
+      >
+        <div className="flex items-center justify-between gap-1 flex-wrap mb-1">
+          <p className="text-slate-400 text-xs mt-0.5">Business Schema (Optional).</p>
+          <button
+            type="button"
+            className="rounded-lg border border-textColor-100 bg-transparent p-2 text-sm font-medium focus:outline-none"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Upload JSON
+          </button>
+          <input
+            type="file"
+            ref={fileInputRef}
+            accept=".json,application/json"
+            className="hidden"
+            onChange={handleSchemaFileUpload}
+          />
+        </div>
+        <textarea
+          value={videoBusinessSchema}
+          onChange={(e) => handleBusinessSchemaChange(e.target.value)}
+          placeholder="Paste or type business schema here (in JSON format)..."
+          className="w-full min-h-[130px] resize-y rounded-lg border border-border bg-gray-100 px-2.5 py-2.5 text-[12.5px] text-ink placeholder:text-ink-muted outline-none focus:border-primary"
+        />
+        {schemaError && (
+          <p role="alert" className="mt-1 ml-3 text-xs font-medium text-red-500">{schemaError}</p>
+        )}
       </div>
     </div>
   );

@@ -100,7 +100,7 @@ const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelec
     };
 
     return (
-        <div className={`relative flex flex-col items-center p-4 border-dashed border-[0.5px] rounded-xl border-primary-200 ${theme === 'light' ? 'bg-primary-100/50' : 'bg-primary-300/5'}`}>
+        <div className={`relative flex flex-col items-center p-4 border-dashed border-[0.5px] rounded-xl border-primary-200 bg-primary-100/50 w-full min-w-0 h-full overflow-x-hidden`}>
             <input
                 type="file"
                 multiple
@@ -128,7 +128,7 @@ const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelec
                 </> : <p className="text-sm">Processing source ingestion...</p>
                 }
             </label>
-            <div className="w-full flex items-center gap-4 mt-4">
+            <div className="w-full max-h-[35vh] flex items-start gap-4 flex-wrap mt-4 pt-2 overflow-y-auto overflow-x-hidden">
                 {fileThumbnails.map((thumbnail, index) => (
                     <div key={index} className="relative w-20 h-20 rounded-xl">
                         {renderThumbnail(thumbnail, index)}

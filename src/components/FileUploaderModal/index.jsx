@@ -48,20 +48,28 @@ export default function FileUploaderModal({ show, onHide, hideIndexModal, indexN
         <Modal
             show={show}
             onHide={onHide}
-            size="md"
+            size="lg"
             aria-labelledby="contained-modal-title-vcenter"
             centered
             className="!overflow-x-hidden"
         >
-            <Modal.Body style={{ maxHeight: '80vh' }} className={`!overflow-hidden flex flex-col gap-2 h-full ${theme === 'light' ? '' : 'bg-textColor-300 text-white'} select-none`}>
-                {indexName !== null && <div className="flex items-center gap-2">
-                    <Dropdown onChange={(option) => handleIndexChange(option)} label="Index" indexName={selectedIndex} options={categoryOptions} />
-                    {/* <Dropdown onChange={(option) => handleFileFormatChange(option)} label="File type" options={fileFormats} /> */}
-                </div>}
-                <FileUploader isFineGrained={isFineGrained} setIsFineGrained={setIsFineGrained} closeModals={closeModals} selectedFileFormat={selectedFileFormat} setSelectedFileFormat={setSelectedFileFormat} selectedFiles={selectedFiles} setSelectedFiles={setSelectedFiles} setIsVideoIncluded={setIsVideoIncluded} />
+            <Modal.Body
+                style={{ height: isVideoIncluded ? '80vh' : undefined, maxHeight: '80vh' }}
+                className={`!overflow-hidden flex flex-row gap-2 ${isVideoIncluded ? 'h-full min-h-0' : ''} select-none`}
+            >
+                <div
+                    className={`min-w-0 flex flex-col gap-2 ${isVideoIncluded ? 'h-full' : ''}`}
+                    style={{ flex: isVideoIncluded ? '0 0 calc(50% - 0.25rem)' : '1 1 100%' }}
+                >
+                    {indexName !== null && <div className="flex items-center gap-2">
+                        <Dropdown onChange={(option) => handleIndexChange(option)} label="Index" indexName={selectedIndex} options={categoryOptions} />
+                        {/* <Dropdown onChange={(option) => handleFileFormatChange(option)} label="File type" options={fileFormats} /> */}
+                    </div>}
+                    <FileUploader isFineGrained={isFineGrained} setIsFineGrained={setIsFineGrained} closeModals={closeModals} selectedFileFormat={selectedFileFormat} setSelectedFileFormat={setSelectedFileFormat} selectedFiles={selectedFiles} setSelectedFiles={setSelectedFiles} setIsVideoIncluded={setIsVideoIncluded} />
+                </div>
                 {
                     isVideoIncluded && (
-                        <div className="flex flex-col gap-2 h-[55vh] overflow-hidden rounded-lg">
+                        <div className="min-w-0 flex flex-col gap-2 h-full min-h-0 overflow-hidden rounded-lg" style={{ flex: '0 0 calc(50% - 0.25rem)' }}>
                             {/* Header */}
                             <div className="px-3 py-2 border-b border-slate-200 dark:border-textColor-200/20">
                                 <div className="flex items-center gap-2">
@@ -70,7 +78,7 @@ export default function FileUploaderModal({ show, onHide, hideIndexModal, indexN
                                     </span>
                                 </div>
                             </div>
-                            <div className={`flex flex-col gap-2 overflow-y-auto p-3 [&::-webkit-scrollbar]:h-1
+                            <div className={`flex-1 min-h-0 flex flex-col gap-2 overflow-y-auto p-3 [&::-webkit-scrollbar]:h-1
         [&::-webkit-scrollbar-thumb]:rounded-full ${theme === "light" ? '[&::-webkit-scrollbar-track]:bg-gray-200 [&::-webkit-scrollbar-thumb]:bg-neutral-400 hover:[&::-webkit-scrollbar-thumb]:bg-neutral-500' : '[&::-webkit-scrollbar-track]:bg-neutral-800 [&::-webkit-scrollbar-thumb]:bg-neutral-600 hover:[&::-webkit-scrollbar-thumb]:bg-neutral-700'}`}>
                                 {/* fine grained mode */}
                                 {/* <div className="flex flex-col ml-3">
@@ -124,7 +132,8 @@ export default function FileUploaderModal({ show, onHide, hideIndexModal, indexN
                                 </div>
                             </div>
                         </div>
-                    )}
+                    )
+                }
             </Modal.Body>
             <Modal.Footer className={`flex items-center gap-2 ${theme === "light" ? "" : "!bg-textColor-300 !text-white !border-t !border-t-textColor-200/20"}`}>
                 <div
