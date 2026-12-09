@@ -44,6 +44,8 @@ export default function Media() {
         setFrameExtractionRate,
         setIsDetailedMode,
         setVideoCaptionContext,
+        videoBusinessSchema,
+        setVideoBusinessSchema,
         setSelectedCategory,
         setCategoryOptions
     } = useContext(MainContext);
@@ -327,6 +329,7 @@ export default function Media() {
                 formData.append("session_id", sessionId);
                 formData.append("isDetailedMode", isDetailedMode);
                 formData.append("videoCaptionContext", videoCaptionContext);
+                formData.append("videoBusinessSchema", videoBusinessSchema);
                 formData.append("fileIndex", String(index));
             });
             formData.append("isFineGrained", isFineGrained);
@@ -421,7 +424,7 @@ export default function Media() {
             setFrameExtractionRate({ mode: "medium", frames: 1, interval: 3 });
             setIsDetailedMode(false);
             setVideoCaptionContext("");
-
+            setVideoBusinessSchema("");
 
         } catch (error) {
             setUploadStatus("error");

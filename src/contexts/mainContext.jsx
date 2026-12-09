@@ -1352,6 +1352,7 @@ export default function MainProvider({ children, theme, setTheme }) {
     const [frameExtractionRate, setFrameExtractionRate] = useState({ mode: "medium", frames: 1, interval: 3 });
     const [isDetailedMode, setIsDetailedMode] = useState(false);
     const [videoCaptionContext, setVideoCaptionContext] = useState("");
+    const [videoBusinessSchema, setVideoBusinessSchema] = useState("");
 
     // Pdf viewer ref
     const pdfRef = useRef(null);
@@ -1649,6 +1650,7 @@ export default function MainProvider({ children, theme, setTheme }) {
         frameExtractionRate, setFrameExtractionRate,
         isDetailedMode, setIsDetailedMode,
         videoCaptionContext, setVideoCaptionContext,
+        videoBusinessSchema, setVideoBusinessSchema,
         blogs, setBlogs,
         selectedBlog, setSelectedBlog,
         jsonEntities,
