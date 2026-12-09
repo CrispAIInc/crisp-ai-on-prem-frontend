@@ -83,7 +83,7 @@ const MetadataPanel = ({ workspaceContainer }) => {
 
           setTimeout(() => {
             player.current?.seekTo(redirectedTimestamp, "seconds");
-          }, 800);
+          }, 1650);
         }
       }
     }
