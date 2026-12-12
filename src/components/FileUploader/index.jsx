@@ -1,12 +1,42 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { MainContext } from "../../contexts/mainContext.jsx";
-import { ArrowUpFromLine } from 'lucide-react';
+import { ArrowUpFromLine, AudioLines } from 'lucide-react';
 import { generatePdfThumbnail } from '../../utils.js';
+import FileCard from "../FileCard";
+
+const formatDuration = (s) => {
+    if (s == null) return null;
+    const m = Math.floor(s / 60);
+    return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+};
+
+const getMediaDuration = (url, kind) =>
+    new Promise((resolve) => {
+        const el = document.createElement(kind); // "audio" | "video"
+        el.preload = "metadata";
+        el.onloadedmetadata = () =>
+            resolve(Number.isFinite(el.duration) ? el.duration : null);
+        el.onerror = () => resolve(null);
+        el.src = url;
+    });
+
+const WORD_TYPES = [
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+
+const getKind = (type) =>
+    type.startsWith("audio/") ? "audio"
+        : type.startsWith("video/") ? "video"
+            : type.startsWith("image/") ? "image"
+                : type === "application/pdf" ? "pdf"
+                    : WORD_TYPES.includes(type) ? "doc"
+                        : "unknown";
 
 
 const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelectedFiles, selectedFileFormat = '', setSelectedFileFormat, setIsVideoIncluded }) => {
 
-    const { isFileUploading, theme } = useContext(MainContext);
+    const { isFileUploading } = useContext(MainContext);
 
 
     const [fileThumbnails, setFileThumbnails] = useState([]);
@@ -14,30 +44,29 @@ const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelec
 
     const handleFileUpload = async (event) => {
         const files = Array.from(event.target.files);
-
         setSelectedFiles((prev) => [...prev, ...files]);
 
         const thumbnails = await Promise.all(
             files.map(async (file) => {
-                const type = file.type;
-
+                const kind = getKind(file.type);
                 let preview = null;
+                let duration = null;
 
-                if (type.startsWith("image/") || type.startsWith("video/")) {
+                if (["image", "video", "audio"].includes(kind)) {
                     preview = URL.createObjectURL(file);
-                } else if (type === "application/pdf") {
+                } else if (kind === "pdf") {
                     preview = await generatePdfThumbnail(file);
                 }
 
-                return {
-                    file,
-                    preview,
-                };
+                if (kind === "audio" || kind === "video") {
+                    duration = formatDuration(await getMediaDuration(preview, kind));
+                }
+
+                return { file, preview, type: kind, duration };
             })
         );
 
         setSelectedFileFormat(files[0]?.type ?? "");
-
         setFileThumbnails((prev) => [...prev, ...thumbnails]);
     };
 
@@ -60,8 +89,7 @@ const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelec
     }, [fileThumbnails]);
 
     const renderThumbnail = (thumbnail, index) => {
-        const { file, preview } = thumbnail;
-        const type = file.type;
+        const { file, preview, type } = thumbnail;
 
         if (type.startsWith('image/') || type === 'application/pdf') {
             return (
@@ -70,6 +98,16 @@ const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelec
                     alt={file.name}
                     className="object-cover w-full h-full rounded-xl !border !border-primary-200"
                 />
+            );
+        } else if (type.startsWith('audio')) {
+            return (
+                <div className="flex flex-col items-center justify-center rounded-lg bg-purple-50 p-4">
+                    <AudioLines size={32} className="text-primary-300" />
+
+                    {/* <p className="mt-2 text-sm font-medium truncate">
+                        {file.name}
+                    </p> */}
+                </div>
             );
         } else if (type.startsWith('video/')) {
             return (
@@ -105,7 +143,7 @@ const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelec
                 type="file"
                 multiple
                 // accept={selectedFileFormat || ''}
-                accept=".pdf, image/*, video/*"
+                accept="application/*, video/*, image/*, audio/*"
                 className="hidden"
                 id="file-input"
                 onChange={handleFileUpload}
@@ -128,18 +166,13 @@ const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelec
                 </> : <p className="text-sm">Processing source ingestion...</p>
                 }
             </label>
-            <div className="w-full max-h-[35vh] flex items-start gap-4 flex-wrap mt-4 pt-2 overflow-y-auto overflow-x-hidden">
+            <div className="w-full max-h-[35vh] flex items-start gap-2 flex-wrap mt-3 pt-2 overflow-y-auto overflow-x-hidden">
                 {fileThumbnails.map((thumbnail, index) => (
-                    <div key={index} className="relative w-20 h-20 rounded-xl">
-                        {renderThumbnail(thumbnail, index)}
-                        <button
-                            onClick={() => handleRemoveThumbnail(index)}
-                            className="absolute flex flex-col items-center justify-center w-5 h-5 text-xs text-center text-white bg-black/55 rounded-full -top-2 -right-2"
-                        >
-                            ✕
-                        </button>
-                        <p className="mt-1 text-xs truncate">{thumbnail?.file?.name}</p>
-                    </div>
+                    <FileCard
+                        key={`${thumbnail.file.name}-${index}`}
+                        thumbnail={thumbnail}
+                        onRemove={() => handleRemoveThumbnail(index)}
+                    />
                 ))}
             </div>
         </div>

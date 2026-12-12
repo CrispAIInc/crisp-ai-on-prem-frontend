@@ -494,15 +494,36 @@ export function assetLength(asset) {
     }
 }
 
+const AUDIO_THUMBNAIL_SVG = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <rect width="160" height="160" fill="#F1EEFF"/>
+  <path d="M26 66V94M38 58V102M50 48V112M62 62V98M74 40V120M86 54V106M98 44V116M110 64V96M122 52V108M134 40V120"
+        stroke="#B9AEF0" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>`;
+
+const AUDIO_THUMBNAIL = `data:image/svg+xml;utf8,${encodeURIComponent(AUDIO_THUMBNAIL_SVG.trim())}`;
+
+const FRONTEND_URL =
+    import.meta.env.VITE_APP_ENV === "production"
+        ? import.meta.env.VITE_STAGING_FRONTEND_URL
+        : "http://localhost:3000";
+
 export const extractThumbnail = (file) => {
     const type = file.type;
-    const preview =
-        type.startsWith('image/') || type.startsWith('video/')
-            ? URL.createObjectURL(file)
-            : type.startsWith('application/pdf')
-                ? (import.meta.env.VITE_APP_ENV === "production" ? import.meta.env.VITE_STAGING_FRONTEND_URL + '/PDF-file-thumbnail.png' : "http://localhost:3000" + '/PDF-file-thumbnail.png')
-                : null;
-    return preview;
+
+    if (type.startsWith("image/") || type.startsWith("video/")) {
+        return URL.createObjectURL(file);
+    }
+
+    if (type.startsWith("audio/")) {
+        return AUDIO_THUMBNAIL;
+    }
+
+    if (type === "application/pdf") {
+        return `${FRONTEND_URL}/PDF-file-thumbnail.png`;
+    }
+
+    return null;
 };
 
 export const toSeconds = ({ h, m, s }) =>
