@@ -1,13 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import makeApiRequest, { axiosInstance } from "../api";
 
+import {
+    AudioLines
+} from "lucide-react";
 import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
 import InsertPhotoOutlinedIcon from '@mui/icons-material/InsertPhotoOutlined';
 import SlideshowOutlinedIcon from '@mui/icons-material/SlideshowOutlined';
 import useResources from '../hooks/useResources';
 import { AuthContext } from './authContext';
-import { delay, generateRandomId, pick, sortArrayOfObjects, sortByDate } from '../utils';
+import { delay, generateRandomId, sortArrayOfObjects, sortByDate } from '../utils';
 import { ProjectContext } from './projectContext';
 import useChat from '../hooks/useChat';
 import { NAV_ITEMS } from '../navigation/navitems.js';
@@ -22,6 +25,7 @@ export default function MainProvider({ children, theme, setTheme }) {
     const formatOptions = [
         { value: "all", label: "All" },
         { value: "video", label: "Videos" },
+        { value: "audio", label: "Audio" },
         { value: "pdf", label: "PDFs" },
         { value: "img", label: "Images" },
     ];
@@ -90,6 +94,12 @@ export default function MainProvider({ children, theme, setTheme }) {
             icon: <SlideshowOutlinedIcon />,
             extensions: [".mp4", ".mov", ".avi", ".wmv", ".mkv", ".webm", "video/*"],
             value: "video"
+        },
+        {
+            label: "Audio",
+            icon: <AudioLines />,
+            extensions: [".mp3", ".wav", ".ogg", ".m4a", ".aac", ".flac", ".wma", "audio/*"],
+            value: "audio"
         }
     ];
 

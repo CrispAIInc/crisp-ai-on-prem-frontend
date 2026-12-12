@@ -16,6 +16,7 @@ const TAB_SETS = {
     video: ["search", "transcription", "summary", "chapters", "highlights", "topics", "faqs"],
     pdf: ["search", "summary", "chapters", "highlights", "topics", "faqs"],
     img: ["summary", "topics"],
+    audio: ["search", "transcription", "summary", "chapters", "highlights", "topics", "faqs"],
 };
 
 const TAB_LABELS = {
