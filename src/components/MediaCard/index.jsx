@@ -8,6 +8,7 @@ import LoadingSpinner from '../LoadingSpinner';
 import { useContext } from 'react';
 import { MainContext } from '../../contexts/mainContext';
 import { assetLength } from '../../utils';
+import Waveform from '../WaveForm';
 
 function formatTimestamp(value) {
     if (value === null || value === undefined || value === "") return "";
@@ -95,6 +96,10 @@ export default function MediaCard({ source, onOpen, onToggle, onUpdate, onDelete
                             isPrivate
                         />
                     )
+                ) : source.file_type === "audio" ? (
+                    <div className="flex h-full w-full items-center justify-center bg-purple-50">
+                        <Waveform />
+                    </div>
                 ) : (
                     <Icon size={30} className="text-white/40" />
                 )}
