@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { assetLength, getFileTyleLabel } from '../utils';
-import useFirebase from '../hooks/useFirebase';
+import { AudioLines } from "lucide-react";
 // 308k - 28k RUPIAH
 const CSS = `
 .vs-root { --vs-accent:#8b5cf6; --vs-bg:#16151d; --vs-card:#22212b; --vs-text:#f4f3f8; --vs-muted:#a9a7b8;
@@ -43,21 +43,11 @@ const CSS = `
 `;
 
 function Thumb({ video }) {
-  const { getPublicUrl } = useFirebase();
-  const [publicThumbnailUrl, setPublicThumbnailUrl] = useState(null);
-
-  useEffect(() => {
-    getPublicUrl(video.thumbnail)
-      .then((url) => {
-        setPublicThumbnailUrl(url);
-      })
-      .catch((error) => {
-        console.error("Error fetching public URL:", error);
-      });
-  }, [video.source_id, getPublicUrl]);
 
   if (video.thumbnail) {
-    return <img className="vs-media" src={publicThumbnailUrl || video.thumbnail} alt="" loading="lazy" />;
+    return <img className="vs-media" src={video.thumbnail} alt="" loading="lazy" />;
+  } else if (video.file_type === "audio") {
+    return <AudioLines size={24} />;
   }
 }
 

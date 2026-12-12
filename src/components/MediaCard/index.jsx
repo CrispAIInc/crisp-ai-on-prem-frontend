@@ -112,6 +112,12 @@ export default function MediaCard({ source, onOpen, onToggle, onUpdate, onDelete
                     </span>
                 )}
 
+                {source?.file_type === "audio" && (
+                    <span className="absolute top-2 left-2 rounded bg-black/50 px-1.5 py-0.5 text-[10px] text-white/80">
+                        Audio
+                    </span>
+                )}
+
                 {source?.file_type === "img" && (
                     <span className="absolute top-2 left-2 rounded bg-black/50 px-1.5 py-0.5 text-[10px] text-white/80">
                         Image

@@ -45,7 +45,7 @@ const MetadataPanel = ({ workspaceContainer }) => {
     engageActiveTab,
     enrichActiveTab,
     currentAssets,
-    onThumbnailClick
+    audioPlayerRef
   } = useContext(MainContext);
 
 
@@ -67,7 +67,7 @@ const MetadataPanel = ({ workspaceContainer }) => {
   useEffect(() => {
     if (
       isPlayerReady &&
-      currentResource?.file_type === "video"
+      (currentResource?.file_type === "video" || currentResource?.file_type === "audio")
     ) {
       const timestamp = currentResource?.timestamp;
 
@@ -83,8 +83,10 @@ const MetadataPanel = ({ workspaceContainer }) => {
           lastSeekContextRef.current = seekContext;
 
           setTimeout(() => {
-            player.current?.seekTo(redirectedTimestamp, "seconds");
-          }, 1650);
+            currentResource.file_type === "video"
+              ? player.current?.seekTo(redirectedTimestamp, "seconds")
+              : audioPlayerRef.current?.seekTo(redirectedTimestamp, { play: true });
+          }, currentResource.file_type === "video" ? 1650 : 500);
         }
       }
     }
@@ -303,6 +305,7 @@ const MetadataPanel = ({ workspaceContainer }) => {
     const urlMap = {
       pdf: currentResource.pdf_url,
       video: currentResource.video_url,
+      audio: currentResource.audio_url,
       img: currentResource.thumbnail,
     };
 
@@ -378,7 +381,7 @@ const MetadataPanel = ({ workspaceContainer }) => {
     // setPageInput(newPage);
   };
 
-  const audioPlayerRef = useRef(null);
+  // const audioPlayerRef = useRef(null);
 
   return (
     <div className={`max-w-4xl mx-auto ${currentAssets.length > 0 && 'flex flex-col gap-2'}`} ref={metadataPanelContainer}>
@@ -406,7 +409,7 @@ const MetadataPanel = ({ workspaceContainer }) => {
           <AudioPlayer
             audio={currentResource}
             src={sourcePublicUrl}
-            player={audioPlayerRef}
+            ref={audioPlayerRef}
             onClose={onClose}
           // onTimeUpdate={video_loop}
           />

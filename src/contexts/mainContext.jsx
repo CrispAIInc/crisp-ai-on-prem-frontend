@@ -42,6 +42,7 @@ export default function MainProvider({ children, theme, setTheme }) {
 
     const [videoTimestamp, setVideoTimestamp] = useState(null); // The video timestamp coming from search results
     const player = useRef(null); // Video Play in the Workspace Component
+    const audioPlayerRef = useRef(null);
     const [isPlayerReady, setIsPlayerReady] = useState(false); // Flag indicating that the video player is rendered. So we can do a timestamp jump properly.
     const [hasDuration, setHasDuration] = useState(false);
 
@@ -1727,6 +1728,7 @@ export default function MainProvider({ children, theme, setTheme }) {
         videoTimestamp,
         setVideoTimestamp,
         player,
+        audioPlayerRef,
         isPlayerReady,
         isNotesLoading,
         setIsNotesLoading,
