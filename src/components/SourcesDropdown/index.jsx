@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useLayoutEffect, useContext } from "react";
-import { ChevronDown, Film, Check } from "lucide-react";
+import { ChevronDown, Film, Check, AudioLines } from "lucide-react";
 import GsFile from '../GsFile';
 import { MainContext } from '../../contexts/mainContext';
 import AnimatedText from '../AnimatedText';
@@ -155,6 +155,16 @@ function Thumb({ source, size, ring = false }) {
     const cls = `rounded-md object-cover shrink-0 ${ring ? "ring-2 ring-surface" : ""}`;
     if (source.thumbnail) {
         return <GsFile gsUrl={source.thumbnail} alt="" style={style} className={cls} />;
+    }
+    if (source.file_type === "audio") {
+        return (
+            <span
+                style={style}
+                className={`${cls} bg-surface-alt flex items-center justify-center text-ink-muted`}
+            >
+                <AudioLines size={size * 0.5} />
+            </span>
+        );
     }
     return (
         <span

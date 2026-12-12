@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import useMediaUrls from "../../hooks/useMediaUrls.js";
+import useFirebase from "../../hooks/useFirebase.js";
 
 export default function GsFile({ gsUrl, type = "img", alt = "", ...props }) {
-    const { getPublicUrl } = useMediaUrls();
+    const { getPublicUrl } = useFirebase();
 
     const [url, setUrl] = useState("");
 
     useEffect(() => {
         if (!gsUrl) return;
-        if ((gsUrl.startsWith('blob') || gsUrl.startsWith('http')) && props?.isPrivate !== true) {
+        if ((gsUrl.startsWith('data:') || gsUrl.startsWith('blob') || gsUrl.startsWith('http')) && props?.isPrivate !== true) {
             setUrl(gsUrl);
             return;
         }
