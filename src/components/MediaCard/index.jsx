@@ -38,7 +38,7 @@ export default function MediaCard({ source, onOpen, onToggle, onUpdate, onDelete
     const discoveryLocation = isDiscoveryResult
         ? source?.file_type === "pdf" && Number.isFinite(source?.page)
             ? `Page ${source.page}`
-            : source?.file_type === "video" && source?.timestamp !== null && source?.timestamp !== undefined
+            : (source?.file_type === "video" || source?.file_type === "audio") && source?.timestamp !== null && source?.timestamp !== undefined
                 ? `Timestamp ${formatTimestamp(source.timestamp)}`
                 : null
         : null;
