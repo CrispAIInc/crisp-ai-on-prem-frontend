@@ -42,28 +42,12 @@ const ChatMessage = ({ text, refs, timestamps }) => {
             </ReactMarkdown>
             <div>
                 {(refs?.videoLinks?.length > 0 ||
+                    refs?.audioLinks?.length > 0 ||
                     refs?.keyframeLinks?.length > 0 ||
                     refs?.pdfLinks?.length > 0 ||
                     refs?.imageLinks?.length > 0) && (
                         <p className="mt-2 font-medium  text-gradient-x">References:</p>
                     )}
-
-                {/* Video links */}
-                {/* {refs?.videoLinks?.length > 0 && (
-                    <ul className="flex flex-col gap-1 pl-1 text-sm break-all whitespace-normal">
-                        {refs.videoLinks.map((video, index) => {
-                            return (
-                                <Chip
-                                    key={video.source_path + '' + index}
-                                    content={`${video.source_path} | Timestamp: ${video.timestamp}`}
-                                    data-object={video}
-                                    handleClick={(e) => handleSourceLinkClick(e, video)}
-                                    cssClasses={`ml-0 cursor-pointer break-keep ${!video.score && 'text-gradient-x'}`}
-                                />
-                            );
-                        })}
-                    </ul>
-                )} */}
 
                 {refs?.videoLinks?.length > 0 && (
                     <ul className="flex flex-col gap-1 pl-1 text-sm min-w-0">
@@ -75,6 +59,21 @@ const ChatMessage = ({ text, refs, timestamps }) => {
                                 onClick={(e) => handleSourceLinkClick(e, video)}
                             >
                                 {`${video.source_path} | Timestamp: ${video.timestamp}`}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
+                {refs?.audioLinks?.length > 0 && (
+                    <ul className="flex flex-col gap-1 pl-1 text-sm min-w-0">
+                        {refs.audioLinks.map((audio, index) => (
+                            <li
+                                key={audio.source_path + '' + index}
+                                className={`chip px-2 py-1 max-w-full w-fit min-w-0 bg-background_workspace capitalize text-sm font-medium rounded-full select-none cursor-pointer whitespace-normal break-words [overflow-wrap:anywhere] ${!audio.score && 'text-gradient-x'}`}
+                                data-object={audio}
+                                onClick={(e) => handleSourceLinkClick(e, audio)}
+                            >
+                                {`${audio.source_path} | Timestamp: ${audio.timestamp}`}
                             </li>
                         ))}
                     </ul>
@@ -311,6 +310,7 @@ const Interaction = () => {
                 } else if (data.type === "REFERENCES") {
                     // extract the last part of the streaming and call fetchReferences
                     // await delay(Math.floor(Math.random() * (4000 - 2500 + 1)) + 2500); // artificial delay to ensure botMessage is updated
+                    setIsFetchingRefs(true);
                     fetchReferences(userMessage, botMessage, data.data);
                     setIsFetchingRefs(false);
                 }
@@ -343,12 +343,14 @@ const Interaction = () => {
         // const response = await axios.get(`${API_ENDPOINT}/references`);
         // const data = response.data;
         noteReferences.videoLinks = [];
+        noteReferences.audioLinks = [];
         noteReferences.pdfLinks = [];
         noteReferences.imageLinks = [];
         noteReferences.keyframeLinks = [];
 
         let refs = {
             videoLinks: [],
+            audioLinks: [],
             keyframeLinks: [],
             pdfLinks: [],
             imageLinks: [],
@@ -368,6 +370,7 @@ const Interaction = () => {
         }
 
         let videoLinks = [];
+        let audioLinks = [];
         let keyframeLinks = [];
         let pdfLinks = [];
         let imageLinks = [];
@@ -379,6 +382,15 @@ const Interaction = () => {
                 refs["videoLinks"].push(video);
                 return (
                     <Chip key={video.source_path} content={video.source_path + " | Timestamp: " + video.timestamp} data-object={video} handleClick={(event) => handleSourceLinkClick(event, video)} cssClasses="ml-0 cursor-pointer  text-gradient-x" />
+                );
+            });
+
+            audioLinks = data.audio_references.map((audio) => {
+                audio.timestamp = formatTimeObjectToTimestampString(formatTotalSecondsToTimeObject(reduceSecondsFromTimestamp(audio.timestamp, REDUCED_TIMESTAMP_SECONDS)));
+                noteReferences.audioLinks.push(audio.source_path + " | Timestamp: " + audio.timestamp);
+                refs["audioLinks"].push(audio);
+                return (
+                    <Chip key={audio.source_path} content={audio.source_path + " | Timestamp: " + audio.timestamp} data-object={audio} handleClick={(event) => handleSourceLinkClick(event, audio)} cssClasses="ml-0 cursor-pointer  text-gradient-x" />
                 );
             });
 
@@ -439,30 +451,53 @@ const Interaction = () => {
                     {selectedLanguage == "en" ? data.bot_message : newData.translatedText}
                 </div>
 
-                {!isFoundationLlm && videoLinks && keyframeLinks && pdfLinks && (
-                    <div>
-                        <p className="mt-2 font-medium">References:</p>
+                {!isFoundationLlm && (
+                    <>
                         {videoLinks?.length > 0 && (
-                            <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
-                                {videoLinks}
-                            </ul>
+                            <div>
+                                <p className="text-slate-400 text-xs mt-0.5 ml-1">Video References:</p>
+                                <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
+                                    {videoLinks}
+                                </ul>
+                            </div>
                         )}
+
+                        {audioLinks?.length > 0 && (
+                            <div>
+                                <p className="text-slate-400 text-xs mt-0.5 ml-1">Audio References:</p>
+                                <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
+                                    {audioLinks}
+                                </ul>
+                            </div>
+                        )}
+
                         {keyframeLinks?.length > 0 && (
-                            <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
-                                {keyframeLinks}
-                            </ul>
+                            <div>
+                                <p className="text-slate-400 text-xs mt-0.5 ml-1">Keyframe References:</p>
+                                <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
+                                    {keyframeLinks}
+                                </ul>
+                            </div>
                         )}
+
                         {pdfLinks?.length > 0 && (
-                            <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
-                                {pdfLinks}
-                            </ul>
+                            <div>
+                                <p className="text-slate-400 text-xs mt-0.5 ml-1">PDFReferences:</p>
+                                <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
+                                    {pdfLinks}
+                                </ul>
+                            </div>
                         )}
+
                         {imageLinks?.length > 0 && (
-                            <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
-                                {imageLinks}
-                            </ul>
+                            <div>
+                                <p className="text-slate-400 text-xs mt-0.5 ml-1">Image References:</p>
+                                <ul className="flex flex-col gap-1 pl-1 text-sm break-all truncate whitespace-normal">
+                                    {imageLinks}
+                                </ul>
+                            </div>
                         )}
-                    </div>
+                    </>
                 )}
             </div>
         );
