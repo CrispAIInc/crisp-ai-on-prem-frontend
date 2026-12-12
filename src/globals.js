@@ -70,6 +70,7 @@ export const CREATE_TABS = {
 
 export const FILE_TYPES = {
     video: "Video",
+    audio: "Audio",
     img: "Image",
     pdf: "PDF"
 };

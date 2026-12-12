@@ -6,6 +6,7 @@ import {
     CheckCircle2,
     PlayCircle,
     FileText,
+    AudioLines,
     Image as ImageIcon,
 } from "lucide-react";
 import Modal from 'react-bootstrap/Modal';
@@ -14,6 +15,7 @@ const FILETYPE_ICON = {
     video: PlayCircle,
     pdf: FileText,
     img: ImageIcon,
+    audio: AudioLines
 };
 
 const plural = (count, singular, pluralForm) => (count === 1 ? singular : pluralForm);
