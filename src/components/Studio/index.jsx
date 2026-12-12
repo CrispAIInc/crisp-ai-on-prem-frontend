@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { NAV_ITEMS } from '../../navigation/navitems';
-import { MainContext } from '../../contexts/mainContext';
+import { ActiveTabContext } from '../../contexts/mainContext';
 import MainStudio from '../MainStudio';
 function Studio() {
 
@@ -8,9 +8,7 @@ function Studio() {
     const [panelWidth, setPanelWidth] = useState(400);
     const [isDragging, setIsDragging] = useState(false);
 
-    const {
-        activeTab,
-    } = useContext(MainContext);
+    const { activeTab } = useContext(ActiveTabContext);
 
     const activeItem = NAV_ITEMS.find(
         (item) => item.key === activeTab
@@ -71,6 +69,7 @@ function Studio() {
                 <div className="py-4 h-full min-h-0 min-w-0 overflow-x-hidden overflow-y-auto">
                     <MainStudio
                         panelWidth={panelWidth}
+                        isEnrichTab={activeTab === "enrich"}
                     />
                 </div>
             </div>

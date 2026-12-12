@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import makeApiRequest, { axiosInstance } from "../api";
 
@@ -18,6 +18,86 @@ import { ANALYTICS_TABS, CREATE_TABS, DEFAULT_TOTAL_PDF_PAGES, ENGAGE_TABS, ENRI
 
 export const MainContext = createContext({});
 
+export const ActiveTabContext = createContext({ activeTab: NAV_ITEMS[0]?.key || "media" });
+
+function ActiveTabProvider({ children, activeTabRef, setActiveTabRef }) {
+    const [activeTab, setActiveTabState] = useState(NAV_ITEMS[0]?.key || "media");
+
+    const updateActiveTab = useCallback((nextTab) => {
+        const nextValue =
+            typeof nextTab === "function" ? nextTab(activeTabRef.current) : nextTab;
+        activeTabRef.current = nextValue;
+        setActiveTabState(nextValue);
+    }, [activeTabRef]);
+
+    setActiveTabRef.current = updateActiveTab;
+
+    const value = useMemo(() => ({ activeTab }), [activeTab]);
+
+    return (
+        <ActiveTabContext.Provider value={value}>
+            {children}
+        </ActiveTabContext.Provider>
+    );
+}
+
+function ActiveTabPanelSync() {
+    const { activeTab } = useContext(ActiveTabContext);
+    const {
+        currentResource,
+        setActiveStudioPanel,
+        analyticsActiveTab,
+        createActiveTab,
+        engageActiveTab,
+        enrichActiveTab,
+    } = useContext(MainContext);
+
+    useEffect(() => {
+        if (!currentResource) return;
+
+        switch (activeTab) {
+            case "enrich":
+                setActiveStudioPanel(
+                    enrichActiveTab === ENRICH_TABS.BUSINESS_INTELLIGENCE
+                        ? MAIN_STUDIO_PANELS.BUSINESS_INTELLIGENCE
+                        : MAIN_STUDIO_PANELS.METADATA
+                );
+                break;
+
+            case "create":
+                setActiveStudioPanel(
+                    createActiveTab === CREATE_TABS.BLOGS
+                        ? MAIN_STUDIO_PANELS.BLOGS
+                        : createActiveTab === CREATE_TABS.SHORTS
+                            ? MAIN_STUDIO_PANELS.SHORTS
+                            : MAIN_STUDIO_PANELS.DASHBOARDS
+                );
+                break;
+
+            case "interaction":
+                setActiveStudioPanel(
+                    engageActiveTab === ENGAGE_TABS.ASSETS_INTERACTION
+                        ? analyticsActiveTab
+                        : MAIN_STUDIO_PANELS.METADATA
+                );
+                break;
+
+            default:
+                setActiveStudioPanel(MAIN_STUDIO_PANELS.METADATA);
+        }
+    }, [
+        currentResource,
+        activeTab,
+        analyticsActiveTab,
+        createActiveTab,
+        engageActiveTab,
+        enrichActiveTab,
+        setActiveStudioPanel,
+    ]);
+
+    return null;
+}
+
 export default function MainProvider({ children, theme, setTheme }) {
     const { user, setUser } = useContext(AuthContext);
     const { currentProject, setProjects } = useContext(ProjectContext);
@@ -29,7 +109,15 @@ export default function MainProvider({ children, theme, setTheme }) {
         { value: "pdf", label: "PDFs" },
         { value: "img", label: "Images" },
     ];
-    const [activeTab, setActiveTab] = useState(NAV_ITEMS[0]?.key || "media");
+    // const [activeTab, setActiveTab] = useState(NAV_ITEMS[0]?.key || "media");
+    const activeTabRef = useRef(NAV_ITEMS[0]?.key || "media");
+    const setActiveTabRef = useRef(() => {
+        throw new Error("Active tab state is not initialized");
+    });
+    const setActiveTab = useCallback(
+        (nextTab) => setActiveTabRef.current(nextTab),
+        []
+    );
     const [reels, setReels] = useState([]);
     const [stories, setStories] = useState([]);
     const [notes, setNotes] = useState([]);
@@ -1377,108 +1465,8 @@ export default function MainProvider({ children, theme, setTheme }) {
      * ON PREM NEW LAYOUT APP STATE
      */
 
-    /**
-     * const NAV_ITEMS = [
-  { key: "media", label: "Media", icon: Image },
-  { key: "discovery", label: "Discovery", icon: Search },
-  { key: "metadata", label: "Contextual Metadata", icon: Star },
-  { key: "wiz", label: "Crisp Wiz", icon: MessageCircle },
-  { key: "reels", label: "Reels", icon: Clapperboard },
-  { key: "analytics", label: "Analytics", icon: LineChart },
-  { key: "stories", label: "Stories & Blogs", icon: BookOpen },
-  { key: "business_intelligence", label: "Business Intelligence", icon: PieChart },
-];
-     */
-    // useEffect(() => {
-    //     if (!currentResource) return;
-
-    //     if (activeTab === "enrich") {
-    //         setActiveStudioPanel(
-    //             enrichActiveTab === ENRICH_TABS.BUSINESS_INTELLIGENCE
-    //                 ? MAIN_STUDIO_PANELS.BUSINESS_INTELLIGENCE
-    //                 : MAIN_STUDIO_PANELS.METADATA
-    //         );
-    //         return;
-    //     }
-
-    //     if (activeTab === "create") {
-    //         setActiveStudioPanel(
-    //             createActiveTab === CREATE_TABS.BLOGS
-    //                 ? MAIN_STUDIO_PANELS.BLOGS
-    //                 : createActiveTab === CREATE_TABS.SHORTS
-    //                     ? MAIN_STUDIO_PANELS.SHORTS
-    //                     : MAIN_STUDIO_PANELS.DASHBOARDS
-    //         );
-    //         return;
-    //     }
-
-    //     if (activeTab === "engage") {
-    //         setActiveStudioPanel(
-    //             engageActiveTab === ENGAGE_TABS.ASSET_INTERACTION
-    //                 ? analyticsActiveTab
-    //                 : null
-    //         );
-    //         return;
-    //     }
-
-    //     if (currentResource) {
-    //         setActiveStudioPanel(MAIN_STUDIO_PANELS.METADATA);
-    //     }
-    // }, [currentResource]);
-
-
 
     // ANALYTICS
-
-    const currentResourceRef = useRef(currentResource);
-
-    useEffect(() => {
-        currentResourceRef.current = currentResource;
-    }, [currentResource]);
-
-    useEffect(() => {
-        if (!currentResourceRef.current) return;
-
-        switch (activeTab) {
-            case "enrich":
-                setActiveStudioPanel(
-                    enrichActiveTab === ENRICH_TABS.BUSINESS_INTELLIGENCE
-                        ? MAIN_STUDIO_PANELS.BUSINESS_INTELLIGENCE
-                        : MAIN_STUDIO_PANELS.METADATA
-                );
-                break;
-
-            case "create":
-                setActiveStudioPanel(
-                    createActiveTab === CREATE_TABS.BLOGS
-                        ? MAIN_STUDIO_PANELS.BLOGS
-                        : createActiveTab === CREATE_TABS.SHORTS
-                            ? MAIN_STUDIO_PANELS.SHORTS
-                            : MAIN_STUDIO_PANELS.DASHBOARDS
-                );
-                break;
-
-            case "interaction":
-                setActiveStudioPanel(
-                    engageActiveTab === ENGAGE_TABS.ASSETS_INTERACTION
-                        ? analyticsActiveTab
-                        : currentResourceRef.current
-                            ? MAIN_STUDIO_PANELS.METADATA
-                            : null
-                );
-                break;
-
-            default:
-                setActiveStudioPanel(MAIN_STUDIO_PANELS.METADATA);
-        }
-    }, [
-        currentResource,
-        activeTab,
-        analyticsActiveTab,
-        createActiveTab,
-        engageActiveTab,
-        enrichActiveTab,
-    ]);
 
     const [currentSegment, setCurrentSegment] = useState(null);
     const [segmentDescriptions, setSegmentDescriptions] = useState([]);
@@ -1708,7 +1696,8 @@ export default function MainProvider({ children, theme, setTheme }) {
         isRightSidebarOpen, setIsRightSidebarOpen,
         modules, contentPanelContainerRef,
         handleCheckboxChange,
-        activeTab, setActiveTab,
+        setActiveTab,
+        activeTabRef,
         formats,
         isExclusiveChecked, setIsExclusiveChecked,
         isEditingTitle, setIsEditingTitle,
@@ -1806,6 +1795,14 @@ export default function MainProvider({ children, theme, setTheme }) {
     };
 
     return (
-        <MainContext.Provider value={value}>{children}</MainContext.Provider>
+        <MainContext.Provider value={value}>
+            <ActiveTabProvider
+                activeTabRef={activeTabRef}
+                setActiveTabRef={setActiveTabRef}
+            >
+                <ActiveTabPanelSync />
+                {children}
+            </ActiveTabProvider>
+        </MainContext.Provider>
     );
 }

@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import { memo, useContext } from 'react';
 import { MainContext } from '../../contexts/mainContext';
 import MetadataPanel from '../MetadataPanel';
 import EmptyWorkspace from '../EmptyWorkspace';
@@ -8,18 +8,18 @@ import { MAIN_STUDIO_PANELS } from '../../globals';
 import TimeSegmentList from '../TimeSegmentList';
 import FindMomentsList from '../FindMomentsList';
 import BusinessIntelligenceList from '../BusinessIntelligenceList';
-import VideoStack from '../VideoStack';
+import VideoStack from '../../VideoStack';
 import {
     CirclePlay
 } from "lucide-react";
+import DashboardsList from '../DashboardsList';
 
-function MainStudio({ panelWidth }) {
+function MainStudio({ panelWidth, isEnrichTab }) {
     const {
         currentResource,
         currentAssets,
         onThumbnailClick,
         workspaceContainer,
-        activeTab,
         activeStudioPanel
     } = useContext(MainContext);
 
@@ -53,7 +53,7 @@ function MainStudio({ panelWidth }) {
                 return <BlogsList />;
 
             case MAIN_STUDIO_PANELS.DASHBOARDS:
-                return <div className="h-full min-h-0" />;
+                return <DashboardsList />;
 
             case (MAIN_STUDIO_PANELS.METADATA && currentResource !== null):
                 return (
@@ -82,7 +82,7 @@ function MainStudio({ panelWidth }) {
     }
 
     function renderVideoStack() {
-        const needsVideoStack = activeStudioPanel === MAIN_STUDIO_PANELS.METADATA && currentAssets.length > 0 && activeTab === "enrich";
+        const needsVideoStack = activeStudioPanel === MAIN_STUDIO_PANELS.METADATA && currentAssets.length > 0 && isEnrichTab;
         if (needsVideoStack && currentAssets.length > 0) {
             return (
                 <div className="flex flex-col px-3">
@@ -111,4 +111,4 @@ function MainStudio({ panelWidth }) {
     );
 }
 
-export default MainStudio;
+export default memo(MainStudio);

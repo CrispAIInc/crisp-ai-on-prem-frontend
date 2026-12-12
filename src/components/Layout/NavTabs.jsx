@@ -1,8 +1,8 @@
 import { NAV_ITEMS } from "../../navigation/navitems.js";
 import { useContext } from 'react';
-import AppTooltip from '../AppTooltip/index.jsx';
 import { MainContext } from '../../contexts/mainContext.jsx';
-import { ANALYTICS_TABS, CREATE_TABS, ENGAGE_TABS, ENRICH_TABS, MAIN_STUDIO_PANELS } from '../../globals.js';
+import { ANALYTICS_TABS, CREATE_TABS, ENRICH_TABS, ENGAGE_TABS, MAIN_STUDIO_PANELS } from '../../globals.js';
+import AppTooltip from '../AppTooltip/index.jsx';
 
 export default function NavTabs({ active = "media" }) {
 
@@ -11,9 +11,10 @@ export default function NavTabs({ active = "media" }) {
     setActiveStudioPanel,
     setAnalyticsTab,
     enrichActiveTab,
+    createActiveTab,
     engageActiveTab,
     analyticsActiveTab,
-    createActiveTab,
+    currentResource,
     jsonEntities,
     setSelectedJsonEntity,
   } = useContext(MainContext);
@@ -37,15 +38,6 @@ export default function NavTabs({ active = "media" }) {
 
     }
 
-    else if (key === "engage") {
-      const engagePanel =
-        engageActiveTab === ENGAGE_TABS.ASSET_INTERACTION
-          ? analyticsActiveTab
-          : null;
-
-      setActiveStudioPanel(engagePanel);
-    }
-
     else if (key === "create") {
       const createPanel =
         createActiveTab === CREATE_TABS.BLOGS
@@ -58,7 +50,13 @@ export default function NavTabs({ active = "media" }) {
     }
 
     else {
-      setActiveStudioPanel(tab);
+      setActiveStudioPanel(
+        key === "interaction" && engageActiveTab === ENGAGE_TABS.ASSETS_INTERACTION
+          ? analyticsActiveTab
+          : currentResource
+            ? MAIN_STUDIO_PANELS.METADATA
+            : null
+      );
     }
 
     if (tab === "time-segments") {
@@ -90,16 +88,6 @@ export default function NavTabs({ active = "media" }) {
                 >
                   <Icon size={14} strokeWidth={2} />
                   {label}
-                  {description && (
-                    <span
-                      aria-label={`About ${label}`}
-                      className="inline-flex items-center"
-                      data-tooltip-id={`nav-${key}-tooltip`}
-                      data-tooltip-content={description}
-                    >
-                      <Icon size={13} strokeWidth={2} />
-                    </span>
-                  )}
                 </button>
               </AppTooltip>
             </li>

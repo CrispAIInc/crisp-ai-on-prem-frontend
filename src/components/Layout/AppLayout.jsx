@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import TopBar from "./TopBar";
 import NavTabs from "./NavTabs";
-import { MainContext } from '../../contexts/mainContext';
+import { ActiveTabContext } from '../../contexts/mainContext';
 
 /**
  * AppLayout - the shared shell used across every page:
@@ -11,9 +11,7 @@ import { MainContext } from '../../contexts/mainContext';
  */
 export default function AppLayout({ children }) {
 
-  const {
-    activeTab,
-  } = useContext(MainContext);
+  const { activeTab } = useContext(ActiveTabContext);
 
   return (
     <div className="h-screen overflow-hidden bg-gray-50 flex flex-col">

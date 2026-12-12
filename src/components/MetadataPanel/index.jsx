@@ -39,7 +39,7 @@ const MetadataPanel = ({ workspaceContainer }) => {
     metadataPanelContainer,
     setJumpToPage,
     setShowMetadata,
-    activeTab,
+    activeTabRef,
     setActiveStudioPanel,
     analyticsActiveTab,
     engageActiveTab,
@@ -286,9 +286,9 @@ const MetadataPanel = ({ workspaceContainer }) => {
   };
 
   const onClose = () => {
-    if (activeTab === "engage" && engageActiveTab === ENGAGE_TABS.ASSET_INTERACTION) {
+    if (activeTabRef.current === "interaction" && engageActiveTab === ENGAGE_TABS.ASSETS_INTERACTION) {
       setActiveStudioPanel(analyticsActiveTab);
-    } else if (activeTab === "enrich") {
+    } else if (activeTabRef.current === "enrich") {
       setActiveStudioPanel(
         enrichActiveTab === ENRICH_TABS.BUSINESS_INTELLIGENCE
           ? MAIN_STUDIO_PANELS.BUSINESS_INTELLIGENCE
