@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { assetLength, getFileTyleLabel } from '../utils';
+import { assetLength, getFileTypeLabel } from '../utils';
 import { AudioLines } from "lucide-react";
 // 308k - 28k RUPIAH
 const CSS = `
@@ -98,7 +98,7 @@ export default function VideoStack({ videos, onSelect }) {
 
               <span className="vs-info">
                 <span className="vs-title">{v.source_path}</span>
-                <span className="vs-sub" style={{ display: "block" }}>{getFileTyleLabel(v.file_type)} • {v.category}</span>
+                <span className="vs-sub" style={{ display: "block" }}>{getFileTypeLabel(v.file_type)} • {v.category}</span>
               </span>
             </button>
           );

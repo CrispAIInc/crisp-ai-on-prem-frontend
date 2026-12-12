@@ -479,7 +479,7 @@ export function sortByDate(array, dateKey = "created_at", order = "asc") {
     });
 }
 
-export function getFileTyleLabel(fileType) {
+export function getFileTypeLabel(fileType) {
     return FILE_TYPES[fileType];
 }
 
