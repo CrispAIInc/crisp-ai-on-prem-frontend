@@ -1,3 +1,4 @@
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -5,8 +6,8 @@ import {
   FileText,
   X,
 } from "lucide-react";
-import { useContext, useEffect, useRef, useState } from "react";
 import { Document, Page } from "react-pdf";
+import AudioPlayer from '../AudioPlayer/index.jsx';
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 import makeApiRequest from "../../api";
@@ -377,6 +378,8 @@ const MetadataPanel = ({ workspaceContainer }) => {
     // setPageInput(newPage);
   };
 
+  const audioPlayerRef = useRef(null);
+
   return (
     <div className={`max-w-4xl mx-auto ${currentAssets.length > 0 && 'flex flex-col gap-2'}`} ref={metadataPanelContainer}>
 
@@ -396,8 +399,20 @@ const MetadataPanel = ({ workspaceContainer }) => {
             onClose={onClose}
           />
         </div>
-      )
-      }
+      )}
+
+      {currentResource?.file_type === "audio" && (
+        <div className="relative">
+          <AudioPlayer
+            audio={currentResource}
+            src={sourcePublicUrl}
+            player={audioPlayerRef}
+            onClose={onClose}
+          // onTimeUpdate={video_loop}
+          />
+        </div>
+      )}
+
       {
         currentResource?.file_type === "pdf" && (
           <>
