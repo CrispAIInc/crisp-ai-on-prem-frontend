@@ -486,6 +486,7 @@ export function getFileTyleLabel(fileType) {
 export function assetLength(asset) {
     switch (asset.file_type) {
         case "video":
+        case "audio":
             return formatDuration(asset.source_duration);
         case "pdf":
             return `${asset?.total_pages || 0} pages`;
