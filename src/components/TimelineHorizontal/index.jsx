@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import { AudioLines } from "lucide-react";
 import { MainContext } from '../../contexts/mainContext.jsx';
 import { useContext } from 'react';
 import { ChapterDetailsModal } from '../ChapterDetailsModal';
@@ -39,11 +40,17 @@ function TimelineHorizontal({ theme, chapters, workspaceContainer }) {
                         <div className={`relative flex flex-col gap-2 p-2 rounded-md shadow-md ${theme === 'light' ? 'bg-white' : 'bg-[radial-gradient(circle_at_20%_20%,rgba(171,95,199,0.10),transparent_45%),radial-gradient(circle_at_80%_30%,rgba(119,83,237,0.08),transparent_45%),radial-gradient(circle_at_50%_80%,rgba(99,102,241,0.06),transparent_50%)] backdrop-blur-sm'}`}>
                             {/* Image */}
                             <div className="w-full rounded-md cursor-pointer" onClick={() => { setSelectedChapter(chapter); setShowChapterDetailsModal(true); }}>
-                                <GsFile
-                                    gsUrl={chapter.keyframe_url ?? chapter.thumbnail_url}
-                                    alt="chapter"
-                                    className="object-cover w-full h-20 rounded-md"
-                                />
+                                {
+                                    (chapter.keyframe_url || chapter.thumbnail_url) ? (
+                                        <GsFile
+                                            gsUrl={chapter.keyframe_url ?? chapter.thumbnail_url}
+                                            alt="chapter"
+                                            className="object-cover w-full h-20 rounded-md"
+                                        />) : (
+                                        <div className="flex items-center justify-center w-full h-20 bg-gray-200 rounded-md">
+                                            <AudioLines className="object-cover w-full h-20 rounded-md" />
+                                        </div>
+                                    )}
                             </div>
 
                             {/* Text Content */}
