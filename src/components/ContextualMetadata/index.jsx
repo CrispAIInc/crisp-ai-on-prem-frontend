@@ -61,7 +61,7 @@ export default function ContextualMetadata({
                 sources: sourcesUsed.map(source => ({ file_type: source.file_type, source_id: source.source_id, index_id: source.index_id })),
                 context: contextualMetadataContext,
                 selectedOptions: selectedOptions.map(({ id }) => id),
-                verboverbosityValue: contextualMetadataVerbosity.toLowerCase()
+                verbosityValue: contextualMetadataVerbosity.toLowerCase()
             };
 
             let { results, success, message } = await makeApiRequest('/metadata', 'POST', payload);
