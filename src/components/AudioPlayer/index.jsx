@@ -413,7 +413,8 @@ const CSS = `
 .ap-bar.played{background:var(--accent)}
 .ap-bar.preview{background:var(--accent-soft)}
 .ap-playhead{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--accent);border-radius:1px;pointer-events:none}
-.ap-dot{position:absolute;bottom:-9px;width:20px;height:20px;margin-left:-3px;border-radius:50%;background:#f5a524;pointer-events:none}
+.ap-dot{position:absolute;bottom:-9px;width:10px;height:10px;margin-left:-3px;border-radius:50%;background:#f5a524;pointer-events:auto;transition:background .12s,transform .12s}
+.ap-dot:hover{background:#d97706;transform:scale(1.2)}
 .ap-tip{position:absolute;top:-34px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;display:flex;flex-direction:column;align-items:center;max-width:220px}
 .ap-tip em{font-style:normal;opacity:.75;font-size:11px;overflow:hidden;text-overflow:ellipsis;max-width:200px}
 .ap-chapters{display:flex;gap:3px;margin-top:18px}
