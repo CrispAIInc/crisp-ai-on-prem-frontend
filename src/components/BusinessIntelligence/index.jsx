@@ -15,7 +15,7 @@ import TimestampPicker from '../TimestampPicker';
 import PageNumbersPicker from '../PageNumbersPicker';
 import { DEFAULT_TOTAL_PDF_PAGES } from '../../globals';
 import useMetadata from '../../hooks/useMetadata';
-import { formatTime } from '../../utils';
+import { formatTime, toSeconds } from '../../utils';
 import makeApiRequest from '../../api';
 
 
@@ -73,7 +73,9 @@ function BusinessIntelligence({ embedded = false }) {
 
 
     const selectedSourceType = selectedSources[0]?.file_type;
-    const canGenerate = !isProjectReadOnly && (sourceIds.length > 0 || selectedIndexIds.length > 0) && context.trim().length > 0;
+    const usesTimestampPicker = !fullLength && selectedSources.length === 1 && (selectedSourceType === "video" || selectedSourceType === "audio");
+    const isTimeRangeValid = !usesTimestampPicker || toSeconds(end) > toSeconds(start);
+    const canGenerate = !isProjectReadOnly && (sourceIds.length > 0 || selectedIndexIds.length > 0) && context.trim().length > 0 && isTimeRangeValid;
     const selectedSourcesWithoutImages = selectedSources.filter(item => item.file_type !== "img");
     // const sourceHasMetadata = Boolean(selectedSources[0]?.metadata?.summary?.content?.length > 0 && selectedSources[0]?.metadata?.highlights?.content?.length > 0 && selectedSources[0]?.metadata?.chapters?.content?.length > 0);
     const sourceHasMetadata = selectedSourcesWithoutImages.some(source => source.metadata?.summary?.content?.length > 0 && source.metadata?.highlights?.content?.length > 0 && source.metadata?.chapters?.content?.length > 0);
@@ -213,6 +215,13 @@ function BusinessIntelligence({ embedded = false }) {
         try {
             if (!canGenerate) return;
 
+            console.log(toSeconds(to));
+            console.log(toSeconds(from));
+
+            if (!fullLength && toSeconds(to) <= toSeconds(from)) {
+                throw new Error("'To' value must be later than From value.");
+            }
+
             setIsGenerating(true);
             setStep("");
 
@@ -233,8 +242,8 @@ function BusinessIntelligence({ embedded = false }) {
                 ontology: jsonInput,
                 title,
                 isFullSource: fullLength,
-                from: selectedSources.length > 0 ? (selectedSources[0].file_type === "video" ? formatTime(start) : Number(from)) : undefined,
-                to: selectedSources.length > 0 ? (selectedSources[0].file_type === "video" ? formatTime(end) : Number(to)) : undefined,
+                from: selectedSources.length > 0 ? ((selectedSources[0].file_type === "video" || selectedSources[0].file_type === "audio") ? formatTime(start) : Number(from)) : undefined,
+                to: selectedSources.length > 0 ? ((selectedSources[0].file_type === "video" || selectedSources[0].file_type === "audio") ? formatTime(end) : Number(to)) : undefined,
             };
             let response = await makeApiRequest('/graphs', 'POST', payload);
 
@@ -374,7 +383,7 @@ function BusinessIntelligence({ embedded = false }) {
                         (!fullLength && selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img")) && (
                             <>
                                 {
-                                    selectedSourceType === "video" ? (
+                                    (selectedSourceType === "video" || selectedSourceType === "audio") ? (
                                         <TimestampPicker
                                             start={start}
                                             setStart={setStart}

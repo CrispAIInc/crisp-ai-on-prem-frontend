@@ -15,7 +15,7 @@ import TimestampPicker from '../TimestampPicker';
 import PageNumbersPicker from '../PageNumbersPicker';
 import { DEFAULT_TOTAL_PDF_PAGES } from '../../globals';
 import useMetadata from '../../hooks/useMetadata';
-import { formatTime } from '../../utils';
+import { formatTime, toSeconds } from '../../utils';
 import makeApiRequest from '../../api';
 
 
@@ -73,7 +73,9 @@ function Dashboards({ embedded = false }) {
 
 
     const selectedSourceType = selectedSources[0]?.file_type;
-    const canGenerate = !isProjectReadOnly && (sourceIds.length > 0 || selectedIndexIds.length > 0) && context.trim().length > 0;
+    const usesTimestampPicker = !fullLength && selectedSources.length === 1 && (selectedSourceType === "video" || selectedSourceType === "audio");
+    const isTimeRangeValid = !usesTimestampPicker || toSeconds(end) > toSeconds(start);
+    const canGenerate = !isProjectReadOnly && (sourceIds.length > 0 || selectedIndexIds.length > 0) && context.trim().length > 0 && isTimeRangeValid;
 
     const selectedSourcesWithoutImages = selectedSources.filter(item => item.file_type !== "img");
     // const sourceHasMetadata = Boolean(selectedSources[0]?.metadata?.summary?.content?.length > 0 && selectedSources[0]?.metadata?.highlights?.content?.length > 0 && selectedSources[0]?.metadata?.chapters?.content?.length > 0);
@@ -376,7 +378,7 @@ function Dashboards({ embedded = false }) {
                         (!fullLength && selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img")) && (
                             <>
                                 {
-                                    selectedSourceType === "video" ? (
+                                    (selectedSourceType === "video" || selectedSourceType === "audio") ? (
                                         <TimestampPicker
                                             start={start}
                                             setStart={setStart}

@@ -12,7 +12,7 @@ import {
     ChevronDown,
     Check
 } from "lucide-react";
-import { formatTime, isValidPageFrame, isValidTimeFrame } from '../../utils';
+import { formatTime, isValidPageFrame, isValidTimeFrame, toSeconds } from '../../utils';
 import useMetadata from '../../hooks/useMetadata';
 import makeApiRequest from '../../api';
 import { useToast } from '../../contexts/toastContext';
@@ -71,9 +71,11 @@ function Blogs({ embedded = false }) {
     const selectedSourcesWithoutImages = selectedSources.filter(item => item.file_type !== "img");
     const [to, setTo] = useState(selectedSources[0]?.total_pages || DEFAULT_TOTAL_PDF_PAGES);
     const selectedSourceType = selectedSources[0]?.file_type;
+    const canShowAssetLengthPicker = selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img");
 
 
-    const canGenerate = !isProjectReadOnly && (sourceIds.length > 0 || selectedIndexIds.length > 0) && context.trim().length > 0 && !schemaError;
+    const isTimeRangeValid = fullLength || !canShowAssetLengthPicker || selectedSourceType !== "video" || toSeconds(end) > toSeconds(start);
+    const canGenerate = !isProjectReadOnly && (sourceIds.length > 0 || selectedIndexIds.length > 0) && context.trim().length > 0 && !schemaError && isTimeRangeValid;
     const sourceHasMetadata = Boolean(selectedSources[0]?.metadata?.summary?.content?.length > 0 && selectedSources[0]?.metadata?.highlights?.content?.length > 0 && selectedSources[0]?.metadata?.chapters?.content?.length > 0);
 
     useEffect(() => {
@@ -176,6 +178,7 @@ function Blogs({ embedded = false }) {
 
                 switch (source.file_type) {
                     case "video":
+                    case "audio":
                         if (!isValidTimeFrame(source.source_duration, start, end)) {
                             throw new Error("Invalid time frame selected.");
                         }
@@ -257,8 +260,6 @@ function Blogs({ embedded = false }) {
     }
 
     const horizontalPadding = embedded ? "px-[14px]" : "px-[14px]";
-    const canShowAssetLengthPicker = selectedSources.length === 1 && selectedSources.every(item => item.file_type !== "img");
-
     return (
         <div className="h-full min-h-0 flex flex-col overflow-hidden bg-white">
             {!embedded && (

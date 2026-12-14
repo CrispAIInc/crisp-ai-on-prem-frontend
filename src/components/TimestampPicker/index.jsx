@@ -1,7 +1,5 @@
-import CheckIcon from '@mui/icons-material/Check';
 import { useContext, useEffect, useRef, useState } from "react";
 import { MainContext } from "../../contexts/mainContext";
-import LoadingSpinner from "../LoadingSpinner";
 import { ProjectContext } from '../../contexts/projectContext';
 
 const generateOptions = (max) =>
@@ -19,6 +17,10 @@ const TimeInput = ({ initVal, max, onChange }) => {
   const timeOptionsRef = useRef(null);
 
   useEffect(() => {
+    setValue(initVal);
+  }, [initVal]);
+
+  useEffect(() => {
     const handleClickOutside = (event) => {
       if (timeOptionsRef.current && !timeOptionsRef.current.contains(event.target)) {
         setIsOpen(false);
@@ -32,8 +34,10 @@ const TimeInput = ({ initVal, max, onChange }) => {
   }, [timeOptionsRef]);
 
   const handleTimeClick = (e) => {
-    onChange(e.target.innerText);
-    setValue(e.target.innerText);
+    const nextValue = e.target.innerText;
+    if (onChange(nextValue)) {
+      setValue(nextValue);
+    }
     setIsOpen(false);
   };
 
@@ -43,7 +47,6 @@ const TimeInput = ({ initVal, max, onChange }) => {
     // Allow clearing
     if (val === "") {
       setValue("");
-      onChange("");
       return;
     }
 
@@ -56,20 +59,15 @@ const TimeInput = ({ initVal, max, onChange }) => {
     }
 
     setValue(val);
-    onChange(val);
   };
 
   const handleBlur = () => {
-    // If user leaves it empty → default to 00
-    if (value === "" || value == null) {
-      setValue("00");
-      onChange("00");
-      return;
+    const padded = value === "" || value == null ? "00" : value.padStart(2, "0");
+    if (onChange(padded)) {
+      setValue(padded);
+    } else {
+      setValue(initVal);
     }
-
-    const padded = value.padStart(2, "0");
-    setValue(padded);
-    onChange(padded);
   };
 
 
@@ -79,6 +77,9 @@ const TimeInput = ({ initVal, max, onChange }) => {
         value={value}
         onChange={handleInput}
         onBlur={handleBlur}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
         onClick={() => setIsOpen(!isOpen)}
         className={`py-2 text-xs font-semibold text-center rounded-lg w-9 min-w-[2.25rem] h-7 focus:outline-none focus:border-none focus:ring-2 focus:ring-purple-400 ${theme === 'light' ? 'bg-white !border !border-textColor-100/60 text-textColor-200' : 'bg-black/30 text-textColor-100 !border !border-textColor-200/40'}`}
       />
@@ -88,6 +89,7 @@ const TimeInput = ({ initVal, max, onChange }) => {
         {options.map((opt) => (
           <button
             key={opt}
+            onMouseDown={(e) => e.preventDefault()}
             onClick={handleTimeClick}
             className={`w-full py-2 text-xs ${theme === 'light' ? 'hover:bg-gray-100 text-gray-500' : 'text-textColor-100 hover:bg-textColor-200/40'}`}
           >
@@ -96,6 +98,7 @@ const TimeInput = ({ initVal, max, onChange }) => {
         ))}
         {/* </div> */}
       </div>
+
     </div>
   );
 };
@@ -107,6 +110,7 @@ export default function TimestampPicker({ isPending, start, setStart, end, setEn
 
   const { theme } = useContext(MainContext);
 
+  const [rangeError, setRangeError] = useState(false);
 
   const toSeconds = (t) =>
     Number(t.h) * 3600 + Number(t.m) * 60 + Number(t.s);
@@ -127,6 +131,28 @@ export default function TimestampPicker({ isPending, start, setStart, end, setEn
     const total = toSeconds(t);
     if (total <= sourceDuration) return t;
     return fromSeconds(sourceDuration);
+  };
+
+  const handleStartChange = (key, value) => {
+    const nextStart = { ...start, [key]: value };
+    if (toSeconds(end) <= toSeconds(nextStart)) {
+      setRangeError(true);
+      return false;
+    }
+    setRangeError(false);
+    setStart(nextStart);
+    return true;
+  };
+
+  const handleEndChange = (key, value) => {
+    const nextEnd = { ...end, [key]: value };
+    if (toSeconds(nextEnd) <= toSeconds(start)) {
+      setRangeError(true);
+      return false;
+    }
+    setRangeError(false);
+    setEnd(nextEnd);
+    return true;
   };
 
   useEffect(() => {
@@ -180,19 +206,19 @@ export default function TimestampPicker({ isPending, start, setStart, end, setEn
           <TimeInput
             initVal={start.h}
             max={Number(fromSeconds(sourceDuration).h)}
-            onChange={(v) => setStart({ ...start, h: v })}
+            onChange={(v) => handleStartChange("h", v)}
           />
           <span className="opacity-50">:</span>
           <TimeInput
             initVal={start.m}
             max={Number(fromSeconds(sourceDuration).m)}
-            onChange={(v) => setStart({ ...start, m: v })}
+            onChange={(v) => handleStartChange("m", v)}
           />
           <span className="opacity-50">:</span>
           <TimeInput
             initVal={start.s}
             max={Number(fromSeconds(sourceDuration).s)}
-            onChange={(v) => setStart({ ...start, s: v })}
+            onChange={(v) => handleStartChange("s", v)}
           />
         </div>
       </div>
@@ -207,34 +233,28 @@ export default function TimestampPicker({ isPending, start, setStart, end, setEn
           <TimeInput
             initVal={end.h}
             max={Number(fromSeconds(sourceDuration).h)}
-            onChange={(v) => setEnd({ ...end, h: v })}
+            onChange={(v) => handleEndChange("h", v)}
           />
           <span className="opacity-50">:</span>
           <TimeInput
             initVal={end.m}
             max={Number(fromSeconds(sourceDuration).m)}
-            onChange={(v) => setEnd({ ...end, m: v })}
+            onChange={(v) => handleEndChange("m", v)}
           />
           <span className="opacity-50">:</span>
           <TimeInput
             initVal={end.s}
             max={Number(fromSeconds(sourceDuration).s)}
-            onChange={(v) => setEnd({ ...end, s: v })}
+            onChange={(v) => handleEndChange("s", v)}
           />
         </div>
       </div>
 
-      {/* {(!isProjectReadOnly) && (
-        <div className="flex shrink-0 justify-end pt-1 sm:ml-auto sm:pt-0">
-          {
-            isPending ? <LoadingSpinner isSmall cssClasses="ml-2" /> : <CheckIcon
-              className={`cursor-pointer hover:scale-105 transition ${theme === "light" ? "text-textColor-200" : "text-textColor-100"}`}
-              onClick={handleConfirm}
-            />
-          }
-        </div>
-      )
-      } */}
+      {rangeError && (
+        <p role="alert" className="basis-full text-xs text-red-600">
+          Incorrect timestamp range. The &quot;To&quot; value must be later than the &quot;From&quot; value.
+        </p>
+      )}
     </div >
   );
 }

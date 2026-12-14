@@ -137,7 +137,8 @@ function TimeSegmentPane({
     const { notify } = useToast();
 
     const source = knowledgeBase.find(item => item.source_id === sourceIds[0]);
-    const canGenerate = !isProjectReadOnly && source && timeSegmentContext.trim() !== "";
+    const isTimeRangeValid = timeSegmentFullLength || toSeconds(timeSegmentEnd) > toSeconds(timeSegmentStart);
+    const canGenerate = !isProjectReadOnly && source && timeSegmentContext.trim() !== "" && isTimeRangeValid;
 
 
     const formatJSON = (json) => {
