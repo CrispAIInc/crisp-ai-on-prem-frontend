@@ -56,7 +56,7 @@ function Blogs({ embedded = false }) {
     const [context, setContext] = useState("");
     const [fullLength, setFullLength] = useState(false);
     const [start, setStart] = useState({ h: "00", m: "00", s: "00" });
-    const [end, setEnd] = useState({ h: "00", m: "00", s: "00" });
+    const [end, setEnd] = useState({ h: "00", m: "00", s: "05" });
     const [from, setFrom] = useState("1");
     const [step, setStep] = useState("");
     const [isGenerating, setIsGenerating] = useState(false);
@@ -377,7 +377,7 @@ function Blogs({ embedded = false }) {
                         (!fullLength && canShowAssetLengthPicker) && (
                             <>
                                 {
-                                    selectedSourceType === "video" ? (
+                                    (selectedSourceType === "video" || selectedSourceType === "audio") ? (
                                         <TimestampPicker
                                             start={start}
                                             setStart={setStart}
