@@ -165,12 +165,12 @@ function ChatHistory({ crispWizInputContainerRef, crispWizInputRef, sourceIds, s
                     </button>
                 </div>
                 {selectionMode === 'indexes' ? (
-                    <div ref={indexesDropdownRef} className="relative">
+                    <div ref={indexesDropdownRef} className="relative flex-1 w-full">
                         <button
                             type="button"
                             onClick={() => setIsIndexesDropdownOpen(open => !open)}
                             aria-expanded={isIndexesDropdownOpen}
-                            className="flex items-center justify-between gap-2 border border-border rounded-lg p-2 text-[11px] text-ink bg-surface hover:border-border-strong"
+                            className="flex items-center justify-between gap-2 border border-border rounded-lg p-2 text-[11px] text-ink bg-surface hover:border-border-strong w-full"
                         >
                             <span className="whitespace-nowrap">
                                 {selectedIndexIds.length
@@ -207,12 +207,14 @@ function ChatHistory({ crispWizInputContainerRef, crispWizInputRef, sourceIds, s
                         )}
                     </div>
                 ) : (
-                    <SourcesDropdown
-                        // isMultiple={false}
-                        sources={knowledgeBase}
-                        selectedSourceIds={sourceIds}
-                        onSelectedSourceIdsChange={setSourceIds}
-                    />
+                    <div className="flex-1 w-full">
+                        <SourcesDropdown
+                            // isMultiple={false}
+                            sources={knowledgeBase}
+                            selectedSourceIds={sourceIds}
+                            onSelectedSourceIdsChange={setSourceIds}
+                        />
+                    </div>
                 )}
             </div>
 
