@@ -36,7 +36,9 @@ export default function Shorts({ embedded = false }) {
         notify
     } = useToast();
 
-    const supportedAssets = knowledgeBase.filter(item => (item.file_type === "video" || item.file_type === "audio"));
+    const firstSelectedAssetFiletype = knowledgeBase.find(item => item.source_id === shortsSourceIds[0])?.file_type;
+
+    const supportedAssets = firstSelectedAssetFiletype ? knowledgeBase.filter(item => (item.file_type === firstSelectedAssetFiletype)) : knowledgeBase.filter(item => (item.file_type === "video" || item.file_type === "audio"));
 
     const canGenerate = !isProjectReadOnly && shortsSourceIds.length > 0;
 
