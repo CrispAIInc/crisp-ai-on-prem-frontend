@@ -36,7 +36,7 @@ export default function Shorts({ embedded = false }) {
         notify
     } = useToast();
 
-    const videoSources = knowledgeBase.filter(item => item.file_type === "video");
+    const supportedAssets = knowledgeBase.filter(item => (item.file_type === "video" || item.file_type === "audio"));
 
     const canGenerate = !isProjectReadOnly && shortsSourceIds.length > 0;
 
@@ -93,7 +93,7 @@ export default function Shorts({ embedded = false }) {
             <div className={`flex-1 min-h-0 overflow-y-auto ${horizontalPadding} ${embedded ? "pt-3.5 pb-3" : ""}`}>
                 <Field label="Assets">
                     <SourcesDropdown
-                        sources={videoSources}
+                        sources={supportedAssets}
                         selectedSourceIds={shortsSourceIds}
                         onSelectedSourceIdsChange={setShortsSourceIds}
                     />
