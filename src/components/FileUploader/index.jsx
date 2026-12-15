@@ -161,7 +161,7 @@ const FileUploader = ({ isFineGrained, setIsFineGrained, selectedFiles, setSelec
                     </p>
 
                     <p className="mt-1 text-sm">
-                        Supported: Images, Videos, PDFs | Size ≤2GB | Video duration ≤5 hours
+                        Supported: Videos, Audio files, Images & PDFs | Size ≤2GB | Video duration ≤5 hours
                     </p>
                 </> : <p className="text-sm">Processing source ingestion...</p>
                 }
