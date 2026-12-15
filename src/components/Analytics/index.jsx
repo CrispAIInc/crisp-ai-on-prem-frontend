@@ -33,7 +33,7 @@ export default function Analytics() {
         setAnalyticsTab
     } = useContext(MainContext);
 
-    const videoAssets = knowledgeBase.filter(item => item.file_type === "video");
+    const supportedAssets = knowledgeBase.filter(item => (item.file_type === "video" || item.file_type === "audio"));
 
     useEffect(() => {
         setActiveStudioPanel(analyticsActiveTab);
@@ -76,7 +76,7 @@ export default function Analytics() {
                 </nav>
 
                 <Field label="Assets">
-                    <SourcesDropdown isMultiple={false} sources={videoAssets} selectedSourceIds={analyticsSourceIds} onSelectedSourceIdsChange={setAnalyticsSourceIds} />
+                    <SourcesDropdown isMultiple={false} sources={supportedAssets} selectedSourceIds={analyticsSourceIds} onSelectedSourceIdsChange={setAnalyticsSourceIds} />
                 </Field>
 
                 {analyticsActiveTab === TABS[0].id ? (
