@@ -239,7 +239,7 @@ export default function VideoProcessingSettings({ value, onChange }) {
 
 
       {/* JSON INPUT */}
-      <div
+      {isDetailedMode && <div
         className={`px-3 pb-4 transition-all duration-200 ease-in-out`}
       >
         <div className="flex items-center justify-between gap-1 flex-wrap mb-1">
@@ -268,7 +268,7 @@ export default function VideoProcessingSettings({ value, onChange }) {
         {schemaError && (
           <p role="alert" className="mt-1 ml-3 text-xs font-medium text-red-500">{schemaError}</p>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
