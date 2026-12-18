@@ -259,7 +259,7 @@ function SearchPane({ query: queryProp, onQueryChange }) {
     return (
         <>
             <div className="flex items-center justify-between px-4 py-3.5 border-b border-border shrink-0">
-                <h3 className="font-display text-[13.5px] font-semibold text-ink">Search in current source</h3>
+                <h3 className="font-display text-[13.5px] font-semibold text-ink">Search in current asset</h3>
             </div>
 
             <div className="p-4 flex-1 min-h-0 overflow-y-auto flex flex-col">
