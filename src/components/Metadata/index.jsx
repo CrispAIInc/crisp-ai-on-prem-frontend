@@ -11,7 +11,6 @@ import Chip from '../Chip';
 import CustomSelectTwo from "../CustomSelectTwo";
 import FaqItem from '../FaqItem';
 import { ExportAssetPdfButton } from '../ExportAllAssetMetadata';
-import Accordion from '../Accordion';
 
 const TAB_SETS = {
     video: ["search", "transcription", "summary", "chapters", "highlights", "topics", "faqs"],
@@ -338,57 +337,6 @@ function MetadataPaneHeader({ title, exportButton }) {
     );
 }
 
-// function TranscriptionPane({ transcriptionObj }) {
-
-//     const {
-//         currentResource,
-//         setCurrentResource,
-//         workspaceContainer
-//     } = useContext(MainContext);
-
-//     return (
-//         <>
-//             <MetadataPaneHeader
-//                 title="Transcription"
-//                 exportButton={
-//                     <ExportAssetPdfButton
-//                         asset={currentResource}
-//                     />
-//                 }
-//             />
-
-//             <div className="p-4 flex-1 min-h-0 overflow-y-auto flex flex-col">
-//                 <div className="flex flex-col gap-3">
-//                     {
-//                         (transcriptionObj?.content && Array.isArray(transcriptionObj?.content)) ?
-//                             transcriptionObj?.content?.map((topic) => (
-//                                 <div key={topic.content} className="flex flex-col">
-//                                     <div>
-//                                         <div className="flex items-center gap-2 cursor-pointer" onClick={() => {
-//                                             setCurrentResource(prev => ({ ...prev, timestamp: topic.start_time }));
-//                                             workspaceContainer?.current?.scrollIntoView({
-//                                                 behavior: "smooth",
-//                                                 block: "start",
-//                                             });
-//                                         }}>
-//                                             <h6 className='mb-0 text-xs font-semibold text-primary-300 '>{topic.start_time} - {topic.end_time}</h6>
-//                                         </div>
-//                                     </div>
-//                                     <p className="select-text" dangerouslySetInnerHTML={{ __html: topic.content.replace(/\n/g, "<br>") }}></p>
-//                                 </div>
-//                             )) : (
-//                                 <EmptyState
-//                                     title="Transcription not available for this asset."
-//                                     icon={<SearchAlert size={19} />}
-//                                 />
-//                             )
-//                     }
-//                 </div>
-//             </div>
-//         </>
-//     );
-// }
-
 function TranscriptionPane({ transcriptionTitle = "Transcription", transcriptionTracks = [] }) {
 
     const {
@@ -396,6 +344,56 @@ function TranscriptionPane({ transcriptionTitle = "Transcription", transcription
         setCurrentResource,
         workspaceContainer
     } = useContext(MainContext);
+
+    const [activeTrackKey, setActiveTrackKey] = useState(() => transcriptionTracks[0]?.[0] ?? null);
+
+    useEffect(() => {
+        setActiveTrackKey((currentKey) => (
+            transcriptionTracks.some(([trackKey]) => trackKey === currentKey)
+                ? currentKey
+                : transcriptionTracks[0]?.[0] ?? null
+        ));
+    }, [transcriptionTracks]);
+
+    const activeTrack = transcriptionTracks.find(([trackKey]) => trackKey === activeTrackKey)
+        ?? transcriptionTracks[0];
+
+    const renderTrackContent = ([, transcriptionValue]) => (
+        <div className="flex flex-col gap-3">
+            {Array.isArray(transcriptionValue) && transcriptionValue.length > 0
+                ? transcriptionValue.map((topic, index) => {
+                    const start = topic.start ?? topic.start_time;
+                    const end = topic.end ?? topic.end_time;
+
+                    return (
+                        <div key={`${start}-${end}-${index}`} className="flex flex-col">
+                            <div
+                                className="flex items-center gap-2 cursor-pointer"
+                                onClick={() => {
+                                    setCurrentResource(prev => ({ ...prev, timestamp: start }));
+                                    workspaceContainer?.current?.scrollIntoView({
+                                        behavior: "smooth",
+                                        block: "start",
+                                    });
+                                }}
+                            >
+                                <h6 className="mb-0 text-xs font-semibold text-primary-300">{start} - {end}</h6>
+                            </div>
+                            <p
+                                className="select-text"
+                                dangerouslySetInnerHTML={{ __html: String(topic.content ?? "").replace(/\n/g, "<br>") }}
+                            />
+                        </div>
+                    );
+                })
+                : (
+                    <EmptyState
+                        title="Transcription not available for this track."
+                        icon={<SearchAlert size={19} />}
+                    />
+                )}
+        </div>
+    );
 
     return (
         <>
@@ -407,67 +405,48 @@ function TranscriptionPane({ transcriptionTitle = "Transcription", transcription
                     />
                 }
             />
-            <div className={`flex-1 min-h-0 overflow-y-auto ${transcriptionTracks.length === 1 && 'p-3'}`}>
-                {transcriptionTracks.length > 0
-                    ? transcriptionTracks.map(([trackKey, transcriptionValue], index) => {
-                        const content = <div className="flex flex-col gap-3">
-                            {Array.isArray(transcriptionValue) && transcriptionValue.length > 0 ?
-                                transcriptionValue.map((topic, index) => {
-                                    const start = topic.start ?? topic.start_time;
-                                    const end = topic.end ?? topic.end_time;
+            {transcriptionTracks.length > 0 ? (
+                <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                    {transcriptionTracks.length > 1 && (
+                        <div
+                            role="tablist"
+                            aria-label="Transcription tracks"
+                            className="flex gap-1.5 px-3 py-2 border-b border-border overflow-x-auto shrink-0"
+                        >
+                            {transcriptionTracks.map(([trackKey]) => {
+                                const isActive = trackKey === (activeTrack?.[0] ?? activeTrackKey);
 
-                                    return (
-                                        <div key={`${start}-${end}-${index}`} className="flex flex-col">
-                                            <div
-                                                className="flex items-center gap-2 cursor-pointer"
-                                                onClick={() => {
-                                                    setCurrentResource(prev => ({ ...prev, timestamp: start }));
-                                                    workspaceContainer?.current?.scrollIntoView({
-                                                        behavior: "smooth",
-                                                        block: "start",
-                                                    });
-                                                }}
-                                            >
-                                                <h6 className="mb-0 text-xs font-semibold text-primary-300">{start} - {end}</h6>
-                                            </div>
-                                            <p
-                                                className="select-text"
-                                                dangerouslySetInnerHTML={{ __html: String(topic.content ?? "").replace(/\n/g, "<br>") }}
-                                            />
-                                        </div>
-                                    );
-                                }) : (
-                                    <EmptyState
-                                        title="Transcription not available for this track."
-                                        icon={<SearchAlert size={19} />}
-                                    />
-                                )}
-                        </div>;
-
-                        return transcriptionTracks.length === 1 ? (
-                            content
-                        ) : (
-                            (
-                                <Accordion
-                                    key={trackKey}
-                                    IconComponent={<MicVocal size={15} />}
-                                    chosenLanguage={"en"}
-                                    heading={trackKey}
-                                    isFirstOpen={index === 0}
-                                >
-                                    {content}
-                                </Accordion>
-                            )
-                        );
-                    }) : (
-                        <div className="p-4">
-                            <EmptyState
-                                title="Transcription not available for this asset."
-                                icon={<SearchAlert size={19} />}
-                            />
+                                return (
+                                    <button
+                                        key={trackKey}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={isActive}
+                                        onClick={() => setActiveTrackKey(trackKey)}
+                                        className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${isActive
+                                            ? "bg-primary-300 text-white"
+                                            : "bg-gray-100 text-ink-secondary hover:text-ink"
+                                            }`}
+                                    >
+                                        <MicVocal size={13} />
+                                        {trackKey}
+                                    </button>
+                                );
+                            })}
                         </div>
                     )}
-            </div>
+                    <div className="flex-1 min-h-0 overflow-y-auto p-3">
+                        {activeTrack ? renderTrackContent(activeTrack) : null}
+                    </div>
+                </div>
+            ) : (
+                <div className="p-4">
+                    <EmptyState
+                        title="Transcription not available for this asset."
+                        icon={<SearchAlert size={19} />}
+                    />
+                </div>
+            )}
         </>
     );
 }
